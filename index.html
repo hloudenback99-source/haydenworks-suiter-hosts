@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suiter Stays Hosts</title>
+<meta name="description" content="Your listings, availability, and hosting, all in one place.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./suiter-mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral:#F04452; --ink:#202B2D; --porcelain:#F7F6F1; --mint:#63D2B6;
+    --sea:#DDF3EC; --sand:#D7C5A8; --card:#ffffff;
+    --muted:rgba(32,43,45,.62); --line:rgba(32,43,45,.10);
+    --shadow:0 12px 32px rgba(32,43,45,.10);
+    --radius:22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--porcelain); color:var(--ink);
+    min-height:100dvh;
+  }
+  h1,h2,h3,.display{font-family:Montserrat,Inter,ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.01em}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit}
+  .screen{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 40px}
+  .screen.active{display:flex}
+  .wrap{width:100%;max-width:430px;margin:0 auto}
+  .topbar{width:100%;max-width:430px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .backbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:40px;height:40px;font-size:18px;line-height:1;color:var(--ink)}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .word{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px}
+  .logo .word em{font-style:normal;color:var(--coral)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{display:block;width:100%;border:none;border-radius:999px;padding:15px 20px;font-weight:600;font-size:16px;background:var(--coral);color:#fff;box-shadow:0 8px 20px rgba(240,68,82,.28)}
+  .btn.secondary{background:var(--sea);color:var(--ink);box-shadow:none}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+  .btn.outline{background:transparent;color:var(--coral);box-shadow:none;border:2px solid var(--coral)}
+  .btn:disabled{opacity:.55;cursor:default}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .rolecard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .rolecard .glyph{width:48px;height:48px;border-radius:16px;background:var(--sea);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+  .rolecard b{display:block;font-family:Montserrat,sans-serif;font-size:17px}
+  .rolecard span{color:var(--muted);font-size:13px}
+  label.f{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}
+  input.f,select.f{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:16px}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:28px;margin:0 auto}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .chip{background:var(--sea);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;text-transform:capitalize}
+  .chip.pending{background:#fdf1e3}
+  .menuitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
+  .menuitem b{font-family:Montserrat,sans-serif;font-size:15px;display:block}
+  .menuitem span{color:var(--muted);font-size:13px}
+  .menuitem .chev{margin-left:auto;color:var(--muted);font-size:18px}
+  .pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:var(--sea)}
+  .pill.live{background:var(--mint);color:var(--ink)}
+  .pill.draft{background:#eee9df}
+  .pill.paused{background:#fdf1e3}
+  .checkrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .checkrow:last-child{border-bottom:none}
+  .empty{padding:26px 10px;text-align:center;color:var(--muted)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;border-radius:999px;padding:11px 18px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:50}
+  a{color:var(--coral)}
+  /* Hosts: listing cards, editor rows, toggles, calendar */
+  .listingcard{display:flex;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);align-items:center}
+  .listingcard .thumb{width:64px;height:64px;border-radius:16px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff}
+  .listingcard b{font-family:Montserrat,sans-serif;font-size:16px;display:block}
+  .listingcard .meta{color:var(--muted);font-size:13px}
+  .listingcard .feepct{margin-left:auto;text-align:right;flex:0 0 auto}
+  .listingcard .feepct b{font-size:20px;color:var(--coral)}
+  .tglrow{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .tglrow:last-child{border-bottom:none}
+  .tglrow .grow{flex:1}
+  .tglrow b{display:block;font-size:15px}
+  .tglrow span{color:var(--muted);font-size:13px}
+  .tgl{width:52px;height:30px;border-radius:999px;background:#ddd6c4;border:none;position:relative;flex:0 0 auto;padding:0}
+  .tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;display:block}
+  .tgl.on{background:var(--coral)}
+  .tgl.on i{left:25px}
+  .selchips{display:flex;gap:8px;flex-wrap:wrap}
+  .selchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;color:var(--ink)}
+  .selchip.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .checkitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
+  .checkitem input{width:20px;height:20px;margin-top:2px;accent-color:var(--coral)}
+  .checkitem span{font-size:15px}
+  .photorow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .photorow:last-child{border-bottom:none}
+  .photorow .thumb{width:52px;height:52px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  .photorow .url{flex:1;font-size:12px;color:var(--muted);word-break:break-all}
+  .mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink)}
+  .mini.coral{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .bigpct{font-family:Montserrat,sans-serif;font-size:52px;font-weight:700;color:var(--coral);line-height:1}
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .calhead h3{margin:0;font-size:18px}
+  .calnav{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:17px;color:var(--ink)}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .caldow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+  .calday{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);position:relative;padding:4px 5px;text-align:left}
+  .calday.dim{opacity:.32}
+  .calday.booked{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .calday.blocked{background:var(--sand);border-color:var(--sand)}
+  .calday.ext{background:repeating-linear-gradient(45deg,#ffffff,#ffffff 5px,#f1e7d0 5px,#f1e7d0 10px)}
+  .calday.today{outline:2px solid var(--ink);outline-offset:-2px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+  .copyrow{display:flex;gap:8px}
+  .copyrow input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:13px}
+  .feerow{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+  .feerow:last-child{border-bottom:none}
+  .feerow>span:first-child{flex:1}
+  .feerow b{display:block;font-size:15px}
+  .feerow span{color:var(--muted);font-size:13px}
+  .switch{width:52px;height:30px;border-radius:999px;background:#ddd6c4;border:none;position:relative;flex:0 0 auto;padding:0}
+  .switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;display:block}
+  .switch.on{background:var(--coral)}
+  .switch.on .knob{left:25px}
+  .connrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .connrow:last-child{border-bottom:none}
+  .connrow>span:first-child{flex:1}
+  .connrow b{display:block;font-size:15px}
+  .connrow .meta{color:var(--muted);font-size:13px}
+  .corow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+  .corow:last-child{border-bottom:none}
+  .corow>span:first-child{flex:1}
+  .x{border:1px solid var(--line);background:#fff;border-radius:999px;width:30px;height:30px;font-size:13px;color:var(--muted);flex:0 0 auto}
+  .photothumb{width:52px;height:52px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;background:linear-gradient(135deg,#F7B733,#F04452)}
+  /* Landing and login backdrop: the app's own screens drifting slowly behind
+     the foreground, blurred and washed so the card on top stays readable.
+     Built by buildBackdrop() from the real screen markup in fixture state. */
+  .screen{position:relative;z-index:1}
+  .backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+  body.has-backdrop .backdrop{opacity:1;visibility:visible;transition:opacity .6s ease}
+  .backdrop-scale{position:absolute;inset:-6%;filter:blur(7px) saturate(.9);-webkit-filter:blur(7px) saturate(.9)}
+  .backdrop-track{display:flex;flex-direction:column;animation:bd-scroll 95s linear infinite;animation-play-state:paused;will-change:transform}
+  body.has-backdrop .backdrop-track{animation-play-state:running}
+  @keyframes bd-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  .backdrop-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(247,246,241,.68),rgba(247,246,241,.84))}
+  .backdrop .screen{display:flex;min-height:0;justify-content:flex-start;padding:30px 20px}
+  .float-card{background:rgba(255,255,255,.96);box-shadow:0 24px 48px rgba(32,43,45,.16)}
+  @media (prefers-reduced-motion: reduce){
+    .backdrop-track{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Brand lockup: transparent SVG render of the kit artwork (traced from
+     SuiterStays_logo.png; see the Feeds shell and BACKDROP-PASS-REPORT.md).
+     Defined once here, placed with <use> on the landing and role screens. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="suiter-lockup">
+      <path d="M603 187L540 254L479 187L387 251L387 407L539 531L692 407L692 251Z M540 278L561 301L540 322L519 302Z M474 208L529 266L497 302L540 344L583 302L551 266L604 208L676 258L676 401L540 512L403 401L403 259Z" fill="#FF0000" fill-rule="evenodd"/>
+      <path d="M398 659L409 672L454 670L495 658L522 669L540 672L562 669L583 658L619 669L671 672L682 660L541 547Z M430 655L539 567L650 655L612 652L573 635L573 646L569 650L550 656L534 656L515 651L507 646L508 635L471 651L451 655Z" fill="#2F312E" fill-rule="evenodd"/>
+      <text x="208" y="810" font-family="Montserrat, Inter, sans-serif" font-weight="600" font-size="114" textLength="663" lengthAdjust="spacingAndGlyphs"><tspan fill="#FF0000">Suiter</tspan><tspan fill="#202B2D">Stays</tspan></text>
+      <text x="202" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="128" lengthAdjust="spacingAndGlyphs">Work</text>
+      <text x="392" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="237" lengthAdjust="spacingAndGlyphs">Vacation</text>
+      <text x="692" y="882" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="51" fill="#202B2D" textLength="186" lengthAdjust="spacingAndGlyphs">Explore</text>
+      <path d="M12 20.7C6.4 16.9 2.5 13.2 2.5 8.9 2.5 5.8 4.9 3.5 7.7 3.5c1.7 0 3.3.8 4.3 2.1.9-1.3 2.6-2.1 4.3-2.1 2.8 0 5.2 2.3 5.2 5.4 0 4.3-3.9 8-9.5 11.8z" fill="#FF0000" transform="translate(352 856) scale(0.875 0.917)"/>
+      <path d="M12 20.7C6.4 16.9 2.5 13.2 2.5 8.9 2.5 5.8 4.9 3.5 7.7 3.5c1.7 0 3.3.8 4.3 2.1.9-1.3 2.6-2.1 4.3-2.1 2.8 0 5.2 2.3 5.2 5.4 0 4.3-3.9 8-9.5 11.8z" fill="#FF0000" transform="translate(651 856) scale(0.833 0.917)"/>
+    </g>
+  </defs>
+</svg>
+
+<!-- Screen: landing (shared across all shells: kit logo, one line, two buttons) -->
+<section class="screen" id="scr-landing">
+  <div class="wrap">
+    <div class="card float-card">
+      <div class="logo" style="justify-content:center;margin-bottom:8px">
+        <svg viewBox="195 172 690 738" role="img" aria-label="Suiter Stays" style="height:150px;width:140px;display:block"><use href="#suiter-lockup"/></svg>
+      </div>
+      <p class="center muted" style="margin:0 0 26px">Your listings, availability, and hosting, all in one place.</p>
+      <div class="stack">
+        <button class="btn" id="landing-host">Host</button>
+        <button class="btn outline" id="landing-login">Login</button>
+      </div>
+      <p class="center small muted" style="margin:16px 0 0">Joining as a guest, cleaner, or Taste instead? <a href="#" id="landing-roles">See all roles</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: role select (account type comes first, before any details) -->
+<section class="screen" id="scr-role">
+  <div class="wrap">
+    <div class="logo" style="justify-content:center;margin-bottom:8px">
+      <svg viewBox="195 172 690 738" role="img" aria-label="Suiter Stays" style="height:110px;width:103px;display:block"><use href="#suiter-lockup"/></svg>
+    </div>
+    <h1 class="center" style="font-size:26px;margin:10px 0 6px">Welcome to Suiter Stays</h1>
+    <p class="center muted" style="margin:0 0 22px">One quick question before anything else.<br>Who are you joining as?</p>
+    <div class="stack" id="role-list"></div>
+    <p class="center small muted" style="margin-top:20px">Already have an account? <a href="#" id="goto-login">Log in</a></p>
+    <p class="center small muted" id="mode-note" style="margin-top:6px"></p>
+  </div>
+</section>
+
+<!-- Screen: signup -->
+<section class="screen" id="scr-signup">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-landing" aria-label="Back">&#8592;</button></div>
+    <div class="card">
+      <h2 style="margin:0 0 4px" id="signup-title">Create your host account</h2>
+      <p class="muted small" style="margin:0">One account works on every Suiter Stays surface: Stays, Hosts, Feeds, Cleans, and Studio.</p>
+      <label class="f" for="su-name">Your name</label>
+      <input class="f" id="su-name" autocomplete="name" placeholder="Full name">
+      <label class="f" for="su-email">Email</label>
+      <input class="f" id="su-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="su-pass">Password</label>
+      <input class="f" id="su-pass" type="password" autocomplete="new-password" placeholder="Choose a password">
+      <div style="height:18px"></div>
+      <button class="btn" id="su-go">Create account</button>
+      <p class="small muted center" style="margin:14px 0 0">Hosts complete a background check before the first listing goes live. It is how everyone here stays trustworthy.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: login -->
+<section class="screen" id="scr-login">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-landing" aria-label="Back">&#8592;</button></div>
+    <div class="card float-card">
+      <h2 style="margin:0 0 4px">Welcome back</h2>
+      <p class="muted small" style="margin:0">Log in with the same email and password you use on every Suiter Stays surface.</p>
+      <label class="f" for="li-email">Email</label>
+      <input class="f" id="li-email" type="email" autocomplete="email" placeholder="you@example.com">
+      <label class="f" for="li-pass">Password</label>
+      <input class="f" id="li-pass" type="password" autocomplete="current-password" placeholder="Your password">
+      <div style="height:18px"></div>
+      <button class="btn" id="li-go">Log in</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: host dashboard (one focus: my listings) -->
+<section class="screen" id="scr-dash" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="card center">
+      <div class="avatar" id="dash-initial">S</div>
+      <h2 style="margin:12px 0 2px" id="dash-name">Your name</h2>
+      <p class="muted small" style="margin:0" id="dash-sub">Host dashboard</p>
+      <div class="chips" id="dash-roles"></div>
+    </div>
+    <div style="height:14px"></div>
+    <div id="dash-norole"></div>
+    <h3 style="margin:6px 0 10px">My listings</h3>
+    <div class="stack" id="dash-listings"></div>
+    <div style="height:14px"></div>
+    <button class="btn" id="new-listing">New listing</button>
+    <div style="height:14px"></div>
+    <div class="stack">
+      <button class="menuitem" id="dash-calendars"><span style="font-size:22px">&#128197;</span><span><b>Connected calendars</b><span>Your calendars across every listing</span></span><span class="chev">&#8250;</span></button>
+      <button class="btn ghost" id="logout">Log out</button>
+    </div>
+    <p class="center small muted" id="dash-note" style="margin-top:12px"></p>
+  </div>
+</section>
+
+<!-- Screen: listing editor hub -->
+<section class="screen" id="scr-edit" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-dash" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Listing</h2></div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center">
+        <span style="flex:1"><b style="font-family:Montserrat,sans-serif;font-size:18px" id="edit-title">Listing</b><br><span class="muted small" id="edit-where"></span></span>
+        <span class="pill draft" id="edit-status">draft</span>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Platform fee on each booking: <b style="color:var(--coral)" id="edit-feepct">0%</b>, set by the features you choose.</p>
+      <div style="height:14px"></div>
+      <button class="btn" id="edit-publish">Publish listing</button>
+      <button class="btn ghost" id="edit-unpublish" style="margin-top:10px">Unpublish</button>
+    </div>
+    <div style="height:14px"></div>
+    <div class="stack" id="edit-menu"></div>
+  </div>
+</section>
+
+<!-- Screen: editor step, basics -->
+<section class="screen" id="scr-ed-basics" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Basics</h2></div>
+    <div class="card">
+      <label class="f" for="b-title">Listing title</label>
+      <input class="f" id="b-title" placeholder="Gulf Breeze Cottage">
+      <label class="f">Listing type</label>
+      <div class="selchips" id="b-type">
+        <button class="selchip" data-type="stay">Stay</button>
+        <button class="selchip" data-type="event">Event space</button>
+      </div>
+      <label class="f" for="b-line1">Street address</label>
+      <input class="f" id="b-line1" placeholder="123 Palm Avenue">
+      <label class="f" for="b-city">City</label>
+      <input class="f" id="b-city" placeholder="Pensacola">
+      <label class="f" for="b-state">State</label>
+      <input class="f" id="b-state" placeholder="FL">
+      <label class="f" for="b-county">County</label>
+      <input class="f" id="b-county" placeholder="Escambia">
+      <p class="small muted" style="margin:6px 0 0">County is required before a listing can go live. Occupancy tax is figured from it.</p>
+      <label class="f" for="b-country">Country</label>
+      <input class="f" id="b-country" placeholder="US">
+      <label class="f" for="b-capacity">Sleeps (guests)</label>
+      <input class="f" id="b-capacity" type="number" min="1" placeholder="6">
+      <label class="f" for="b-bedrooms">Bedrooms</label>
+      <input class="f" id="b-bedrooms" type="number" min="0" placeholder="3">
+      <label class="f" for="b-bathrooms">Bathrooms</label>
+      <input class="f" id="b-bathrooms" type="number" min="0" step="0.5" placeholder="2">
+      <label class="f" for="b-price">Nightly price (dollars)</label>
+      <input class="f" id="b-price" type="number" min="0" placeholder="145">
+      <label class="f" for="b-cleaning">Cleaning fee (dollars)</label>
+      <input class="f" id="b-cleaning" type="number" min="0" placeholder="75">
+      <div style="height:18px"></div>
+      <button class="btn" id="b-save">Save basics</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, photos -->
+<section class="screen" id="scr-ed-photos" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Photos</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0">Photos are stored as references to where your images live. The first photo is your cover unless you pick another.</p>
+      <div id="photo-list"></div>
+      <label class="f" for="p-url">Add a photo by web address</label>
+      <input class="f" id="p-url" placeholder="https://your-photos.example.com/cottage-1.jpg">
+      <div style="height:14px"></div>
+      <button class="btn" id="p-add">Add photo</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, who it suits (personas and flags) -->
+<section class="screen" id="scr-ed-persona" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Who it suits</h2></div>
+    <div class="card">
+      <label class="f" style="margin-top:0">Guest types this listing is curated for</label>
+      <div class="selchips" id="persona-chips"></div>
+      <div style="height:8px"></div>
+      <div class="tglrow">
+        <span class="grow"><b>Events welcome</b><span>Guests may book this listing for a party, gathering, or ceremony. Events only ever happen on listings with this on.</span></span>
+        <button class="tgl" id="t-events" aria-label="Toggle events"><i></i></button>
+      </div>
+      <div class="tglrow">
+        <span class="grow"><b>Camper and RV friendly</b><span>Space to park or hook up a camper or RV. On-wheels guests browse for this flag.</span></span>
+        <button class="tgl" id="t-rv" aria-label="Toggle RV friendly"><i></i></button>
+      </div>
+      <div style="height:18px"></div>
+      <button class="btn" id="persona-save">Save</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, accessibility -->
+<section class="screen" id="scr-ed-access" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Accessibility</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0">Tick everything that is true of this listing. Guests can search and filter on these.</p>
+      <div id="access-list"></div>
+      <div style="height:18px"></div>
+      <button class="btn" id="access-save">Save accessibility</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, fee features -->
+<section class="screen" id="scr-ed-fees" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Features and fees</h2></div>
+    <div class="card center">
+      <div class="bigpct" id="fee-big">0%</div>
+      <p class="muted small" style="margin:6px 0 0">Your per-booking platform fee for this listing.<br>You only pay for the features you switch on.</p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <div id="fee-list"></div>
+      <p class="small muted" style="margin:12px 0 0">Percentages are placeholders until the platform finance review sets final numbers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, checkout requirements -->
+<section class="screen" id="scr-ed-checkout" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Checkout list</h2></div>
+    <div class="card">
+      <p class="muted small" style="margin:0">The to-do list your guests check off before they can fully check out. It also appears in their guidebook after they book.</p>
+      <div id="co-list"></div>
+      <label class="f" for="co-label">New item</label>
+      <input class="f" id="co-label" placeholder="Take out the trash">
+      <label class="checkitem"><input type="checkbox" id="co-photo"><span>Ask the guest for a photo of it done</span></label>
+      <button class="btn secondary" id="co-add">Add item</button>
+      <div style="height:14px"></div>
+      <button class="btn" id="co-save">Save checkout list</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: editor step, lock and policies -->
+<section class="screen" id="scr-ed-lock" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Lock and policies</h2></div>
+    <div class="card">
+      <label class="f" style="margin-top:0">How guests get in</label>
+      <p class="small muted" style="margin:0 0 6px">Every listing discloses its lock type. The key or code handoff itself happens inside the check-in flow.</p>
+      <div class="selchips" id="lock-chips"></div>
+      <div style="height:8px"></div>
+      <div class="tglrow">
+        <span class="grow"><b>Rebooking guarantee</b><span>If a stay falls through, you offer to rebook the guest. Your choice, per listing.</span></span>
+        <button class="tgl" id="t-rebook" aria-label="Toggle rebooking guarantee"><i></i></button>
+      </div>
+      <label class="f" for="lk-threshold">Guest verification threshold (percent)</label>
+      <input class="f" id="lk-threshold" type="number" min="0" max="100" placeholder="Leave blank for your account default">
+      <p class="small muted" style="margin:6px 0 0">Guests and cleaners must reach this verification score to book or clean here. Hard fails are never waived, whatever this says.</p>
+      <label class="f" for="lk-cancel">Cancellation policy strength</label>
+      <select class="f" id="lk-cancel">
+        <option value="loose">Loose (the platform base)</option>
+        <option value="moderate">Moderate</option>
+        <option value="firm">Firm</option>
+      </select>
+      <p class="small muted" style="margin:6px 0 0">The platform base policy is extremely loose. Strengthen it here if you want to.</p>
+      <div style="height:18px"></div>
+      <button class="btn" id="lk-save">Save</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: availability calendar -->
+<section class="screen" id="scr-calendar" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Availability</h2></div>
+    <div class="card">
+      <div class="calhead">
+        <button class="calnav" id="cal-prev" aria-label="Previous month">&#8592;</button>
+        <h3 id="cal-title">Month</h3>
+        <button class="calnav" id="cal-next" aria-label="Next month">&#8594;</button>
+      </div>
+      <div class="calgrid" id="cal-dow"></div>
+      <div class="calgrid" id="cal-grid"></div>
+      <div class="legend">
+        <span><i style="background:var(--coral)"></i>Booked</span>
+        <span><i style="background:var(--sand)"></i>You blocked it</span>
+        <span><i style="background:repeating-linear-gradient(45deg,#fff,#fff 3px,#e8dcc0 3px,#e8dcc0 6px)"></i>Blocked by a connected calendar</span>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Tap a day to block or unblock it. Booked days and days held by a connected calendar cannot be changed here.</p>
+      <div style="height:14px"></div>
+      <button class="btn secondary" id="cal-connect">Calendar connections</button>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: iCal connect panel -->
+<section class="screen" id="scr-ical" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" id="ical-back" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Connect calendars</h2></div>
+    <div class="card" id="ical-main-card">
+      <h3 style="margin:0 0 4px">Share this listing outward</h3>
+      <p class="small muted" style="margin:0 0 10px">Give this address to Airbnb, Vrbo, or Google Calendar. They will show this listing's booked and blocked days, and stay current on their own.</p>
+      <div class="copyrow">
+        <input id="ical-export" readonly value="">
+        <button class="mini coral" id="ical-copy">Copy</button>
+      </div>
+      <div style="height:20px"></div>
+      <h3 style="margin:0 0 4px">Bring another calendar in</h3>
+      <p class="small muted" style="margin:0">Paste the iCal feed address from Airbnb, Vrbo, Apple, or any calendar app. Its busy days become blocks here, so a date can never be sold twice.</p>
+      <label class="f" for="ical-url">iCal feed address</label>
+      <input class="f" id="ical-url" placeholder="https://www.airbnb.com/calendar/ical/....ics">
+      <div style="height:14px"></div>
+      <button class="btn" id="ical-import">Connect and sync</button>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3 style="margin:0 0 6px" id="ical-conn-title">Connected calendars</h3>
+      <div id="conn-list"></div>
+      <div style="height:14px"></div>
+      <h3 style="margin:0 0 4px">Google and Outlook</h3>
+      <p class="small muted" style="margin:0 0 10px">One-tap sign-in connect for Google Calendar and Outlook is not wired yet. Saving a record below reserves the connection on your account today, and their iCal feed addresses already sync in full through the form above.</p>
+      <label class="f" for="conn-provider">Calendar</label>
+      <select class="f" id="conn-provider">
+        <option value="google">Google Calendar</option>
+        <option value="outlook">Outlook</option>
+      </select>
+      <label class="f" for="conn-label">Name it</label>
+      <input class="f" id="conn-label" placeholder="My personal calendar">
+      <div style="height:14px"></div>
+      <button class="btn secondary" id="conn-add">Save connection record</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* Suiter Stays Hosts shell, Phase 2.
+   Live mode: when DEPLOY below carries the project URL and publishable
+   key (set at deploy time, never a secret), the shell signs in through
+   Supabase Auth and talks to the suiter-stays Edge function.
+   Fixture mode: with no deploy config, the shell runs on built-in
+   fixture data shaped exactly like the function responses, so the
+   whole flow can be reviewed offline. */
+const DEPLOY = { supabaseUrl: "https://fafowzslfscgtahqokpu.supabase.co", supabaseAnonKey: "sb_publishable_PNEFTDNzwf0b5Waecour_w_GMhFV12t" };
+const PROJECT_URL = "https://fafowzslfscgtahqokpu.supabase.co";
+
+const ROLES = [
+  { key: "guest", glyph: "&#127968;", title: "Guest", blurb: "Book stays and experiences" },
+  { key: "host", glyph: "&#128273;", title: "Host", blurb: "List places and welcome guests" },
+  { key: "cleaner", glyph: "&#129529;", title: "Cleaner", blurb: "Take cleans and build your record" },
+  { key: "taste", glyph: "&#127829;", title: "Taste", blurb: "Offer a local service or experience" },
+];
+const PERSONA_META = [
+  { key: "solo", label: "Solo" },
+  { key: "family", label: "Family" },
+  { key: "event", label: "Event" },
+  { key: "on_wheels", label: "On wheels" },
+  { key: "business", label: "Business" },
+];
+const LOCK_META = [
+  { key: "smart_lock", label: "Smart lock" },
+  { key: "keypad", label: "Keypad" },
+  { key: "lockbox", label: "Lockbox" },
+  { key: "key_handoff", label: "Key handoff in person" },
+  { key: "other", label: "Other" },
+];
+const ACCESS_META = [
+  { key: "step_free_entry", label: "Step-free entry" },
+  { key: "wide_doorways", label: "Wide doorways" },
+  { key: "accessible_bathroom", label: "Accessible bathroom" },
+  { key: "grab_bars", label: "Grab bars" },
+  { key: "elevator_access", label: "Elevator access" },
+  { key: "single_level", label: "Single level, no stairs inside" },
+  { key: "accessible_parking", label: "Accessible parking" },
+  { key: "visual_alarms", label: "Visual alarms" },
+  { key: "braille_signage", label: "Braille signage" },
+  { key: "service_animals_welcome", label: "Service animals welcome" },
+  { key: "pool_lift", label: "Pool lift" },
+  { key: "roll_in_shower", label: "Roll-in shower" },
+];
+const PROVIDER_LABEL = { google: "Google Calendar", apple_ics: "Apple Calendar (iCal)", outlook: "Outlook", ics_generic: "iCal feed" };
+
+const state = {
+  live: Boolean(DEPLOY.supabaseUrl && DEPLOY.supabaseAnonKey),
+  token: null,
+  role: "host",
+  me: null,
+  listings: [],
+  feeCatalog: [],
+  editId: null,
+  draftType: "stay",
+  draftLock: null,
+  coItems: [],
+  cal: { cursor: null, days: {} },
+  connections: [],
+  icalListingId: null,
+};
+
+const FIXTURE_ME = {
+  account: { id: "fixture", email: "you@example.com", phone: null, legal_name: null, account_status: "active", created_via_surface: "hosts" },
+  profile: { display_name: "Demo Host", home_location: "Pensacola, FL" },
+  roles: [{ role: "guest", grant_status: "active" }, { role: "host", grant_status: "active" }],
+  verification: [{ role: "host", grant_status: "active", score_pct: 100, hard_fail: false, level_achieved: 2, levels: [] }],
+  checks: [],
+  trait_scores: [],
+  overall_rating: { rating: 88, computed_at: "2026-12-03T00:00:00Z" },
+  certifications: [],
+  reviews: { overall: null, by_role: {}, count: 0 },
+  achievements: [],
+  listings: [],
+};
+
+/* Fee catalog fixture: mirrors db/migrations/008 seed exactly
+   (placeholder percentages until the Finance design pass). */
+const FIXTURE_FEE_FEATURES = [
+  { feature_key: "automated_messaging", label: "Automated guest messaging", description: "The full message lifecycle sent for you, with translation.", per_booking_pct: 1, sort_order: 1 },
+  { feature_key: "dynamic_pricing", label: "Dynamic pricing", description: "Nightly prices that move with demand, set and run from your listing.", per_booking_pct: 2, sort_order: 2 },
+  { feature_key: "channel_sync", label: "Channel sync", description: "Availability sync with Airbnb and Vrbo, iCal today and partner API as access lands.", per_booking_pct: 1, sort_order: 3 },
+  { feature_key: "market_insights", label: "Market and Listing Insights", description: "AirDNA-style market data and your listings measured against it.", per_booking_pct: 1, sort_order: 4 },
+  { feature_key: "ad_pack", label: "Host Ad Pack", description: "Local business placements in your guidebook and in the listing itself, most of the fee paid to you.", per_booking_pct: 1, sort_order: 5 },
+  { feature_key: "loyalty_tools", label: "Loyalty program tools", description: "Your own host-funded loyalty program, per listing or across your profile.", per_booking_pct: 1, sort_order: 6 },
+  { feature_key: "owner_reporting", label: "Owner reporting pack", description: "Owner reports you can export and share with your team.", per_booking_pct: 1, sort_order: 7 },
+];
+
+function fixtureAvail() {
+  const out = {};
+  const put = (offset, row) => {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() + offset);
+    out[d.toISOString().slice(0, 10)] = row;
+  };
+  [3, 4, 5].forEach((o) => put(o, { state: "booked", source: "platform" }));
+  put(10, { state: "blocked", source: "platform" });
+  [7, 8].forEach((o) => put(o, { state: "blocked", source: "ical" }));
+  return out;
+}
+
+const FIXTURE_LISTINGS = [
+  {
+    id: "fx-l1", host_account_id: "fixture", business_id: null, type: "stay",
+    title: "Gulf Breeze Cottage", status: "live",
+    address: { line1: "12 Palm Avenue", city: "Pensacola" },
+    county: "Escambia", state: "FL", country: "US", geo: null,
+    personas: ["family", "solo"], event_eligible: false, rv_flag: false,
+    capacity: 6, bedrooms: 3, bathrooms: 2, lock_type: "keypad",
+    accessibility_features: ["step_free_entry", "wide_doorways"],
+    base_price_cents: 14500, cleaning_fee_cents: 7500,
+    dynamic_pricing_config: null,
+    cancellation_policy: { base: "loose_platform", strength: "loose" },
+    rebooking_guarantee: true, guest_threshold_pct: 80,
+    verified_listing: true, ical_import_refs: ["fx-c1"],
+    ical_export_token: "fixturetokenl1fixturetokenl1fixturetokenl1fixturetokenl1",
+    fee_pct_display: 4,
+    created_at: "2026-11-20T00:00:00Z", updated_at: "2026-12-02T00:00:00Z",
+    photos: [
+      { id: "fx-p1", url: "https://photos.example.com/gulf-breeze-cottage-1.jpg", sort: 0, is_cover: true },
+      { id: "fx-p2", url: "https://photos.example.com/gulf-breeze-cottage-2.jpg", sort: 1, is_cover: false },
+    ],
+    fee_features: [
+      { feature_key: "automated_messaging", enabled: true, per_booking_pct_snapshot: 1 },
+      { feature_key: "dynamic_pricing", enabled: true, per_booking_pct_snapshot: 2 },
+      { feature_key: "channel_sync", enabled: true, per_booking_pct_snapshot: 1 },
+      { feature_key: "market_insights", enabled: false, per_booking_pct_snapshot: 1 },
+    ],
+    checkout_items: [
+      { label: "Take out the trash", requires_photo: false },
+      { label: "Photograph the thermostat set to 72", requires_photo: true },
+      { label: "Lock the back door and photograph the keypad", requires_photo: true },
+    ],
+    _avail: null,
+  },
+  {
+    id: "fx-l2", host_account_id: "fixture", business_id: null, type: "stay",
+    title: "High Desert RV Sites", status: "draft",
+    address: { line1: "4800 Skyline Road", city: "Bend" },
+    county: "Deschutes", state: "OR", country: "US", geo: null,
+    personas: ["on_wheels"], event_eligible: false, rv_flag: true,
+    capacity: 4, bedrooms: 0, bathrooms: 1, lock_type: "lockbox",
+    accessibility_features: ["accessible_parking"],
+    base_price_cents: 4500, cleaning_fee_cents: 0,
+    dynamic_pricing_config: null,
+    cancellation_policy: { base: "loose_platform", strength: "loose" },
+    rebooking_guarantee: false, guest_threshold_pct: null,
+    verified_listing: false, ical_import_refs: [],
+    ical_export_token: "fixturetokenl2fixturetokenl2fixturetokenl2fixturetokenl2",
+    fee_pct_display: 0,
+    created_at: "2026-12-01T00:00:00Z", updated_at: "2026-12-01T00:00:00Z",
+    photos: [],
+    fee_features: [],
+    checkout_items: [{ label: "Leave the site as you found it", requires_photo: false }],
+    _avail: null,
+  },
+];
+FIXTURE_LISTINGS[0]._avail = fixtureAvail();
+
+const FIXTURE_CONNECTIONS = [
+  { id: "fx-c1", account_id: "fixture", listing_id: "fx-l1", provider: "ics_generic", direction: "pull", external_calendar_ref: "airbnb.com", credential_ref: null, feed_url: "https://www.airbnb.com/calendar/ical/fixture.ics", label: "Airbnb calendar", status: "active", last_synced_at: "2026-12-03T08:00:00Z", created_at: "2026-11-21T00:00:00Z", updated_at: "2026-12-03T08:00:00Z" },
+  { id: "fx-c2", account_id: "fixture", listing_id: null, provider: "google", direction: "both", external_calendar_ref: null, credential_ref: null, feed_url: null, label: "My personal calendar", status: "active", last_synced_at: null, created_at: "2026-11-22T00:00:00Z", updated_at: "2026-11-22T00:00:00Z" },
+];
+
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+  $(id).classList.add("active");
+  document.body.classList.toggle("has-backdrop", id === "scr-landing" || id === "scr-login");
+  window.scrollTo(0, 0);
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3400);
+}
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function currentListing() { return state.listings.find((l) => l.id === state.editId) || null; }
+function dollars(cents) { return cents == null ? "" : String(Math.round(cents / 100)); }
+function dateStr(d) { return d.toISOString().slice(0, 10); }
+
+async function authPost(path, body) {
+  const r = await fetch(DEPLOY.supabaseUrl + "/auth/v1" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: DEPLOY.supabaseAnonKey },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.msg || data.error_description || "Sign-in failed");
+  return data;
+}
+async function fn(path, init) {
+  const r = await fetch(DEPLOY.supabaseUrl + "/functions/v1/suiter-stays" + path, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      apikey: DEPLOY.supabaseAnonKey,
+      Authorization: "Bearer " + state.token,
+      ...(init && init.headers ? init.headers : {}),
+    },
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+/* Role select */
+function renderRoles() {
+  $("role-list").innerHTML = ROLES.map((r) =>
+    '<button class="rolecard" data-role="' + r.key + '"><span class="glyph">' + r.glyph + '</span><span><b>' + r.title + '</b><span>' + r.blurb + "</span></span></button>"
+  ).join("");
+  document.querySelectorAll("[data-role]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.role = el.getAttribute("data-role");
+      $("signup-title").textContent = "Create your " + state.role + " account";
+      show("scr-signup");
+    });
+  });
+  $("mode-note").textContent = state.live ? "" : "Preview mode: explore the whole flow with sample data.";
+}
+
+/* Signup and login */
+function fixtureEnter() {
+  state.me = clone(FIXTURE_ME);
+  state.listings = clone(FIXTURE_LISTINGS);
+  state.feeCatalog = clone(FIXTURE_FEE_FEATURES);
+  state.connections = clone(FIXTURE_CONNECTIONS);
+  enterDash();
+}
+async function doSignup() {
+  const name = $("su-name").value.trim();
+  const email = $("su-email").value.trim();
+  const pass = $("su-pass").value;
+  if (!email || !pass) { toast("Add your email and a password to continue."); return; }
+  if (!state.live) {
+    fixtureEnter();
+    state.me.profile.display_name = name || "Demo Host";
+    state.me.account.email = email;
+    if (state.role !== "host") {
+      state.me.roles = [{ role: state.role, grant_status: "pending_verification" }];
+    }
+    enterDash();
+    toast("Account created in preview mode.");
+    return;
+  }
+  try {
+    const s = await authPost("/signup", { email, password: pass, data: { display_name: name } });
+    state.token = s.access_token;
+    if (!state.token) { toast("Check your inbox to confirm your email, then log in."); show("scr-login"); return; }
+    await fn("/api/bootstrap", { method: "POST", body: JSON.stringify({ role: state.role, display_name: name, created_via_surface: "hosts" }) });
+    await loadLive();
+    enterDash();
+  } catch (e) { toast(e.message); }
+}
+async function doLogin() {
+  const email = $("li-email").value.trim();
+  const pass = $("li-pass").value;
+  if (!email || !pass) { toast("Add your email and password."); return; }
+  if (!state.live) { fixtureEnter(); return; }
+  try {
+    const s = await authPost("/token?grant_type=password", { email, password: pass });
+    state.token = s.access_token;
+    await loadLive();
+    enterDash();
+  } catch (e) { toast(e.message); }
+}
+async function loadLive() {
+  state.me = await fn("/api/me");
+  const [l, f, c] = await Promise.all([
+    fn("/api/listings"),
+    fn("/api/fee-features"),
+    fn("/api/calendar/connections"),
+  ]);
+  state.listings = l.listings;
+  state.feeCatalog = f.features;
+  state.connections = c.connections;
+}
+
+/* Dashboard */
+function hasHostRole() {
+  return Boolean(state.me && state.me.roles.some((r) => r.role === "host"));
+}
+function listingGlyph(l) {
+  if (l.type === "event") return "&#127881;";
+  if (l.rv_flag) return "&#128663;";
+  return "&#127968;";
+}
+function listingGradient(l) {
+  return l.type === "event"
+    ? "linear-gradient(135deg,#FF8C42,#F04452)"
+    : l.rv_flag
+    ? "linear-gradient(135deg,#63D2B6,#2E7D6B)"
+    : "linear-gradient(135deg,#F7B733,#F04452)";
+}
+function enterDash() {
+  const me = state.me;
+  if (!me) return;
+  const name = (me.profile && me.profile.display_name) || me.account.email || "Suiter host";
+  $("dash-name").textContent = name;
+  $("dash-initial").textContent = (name.trim()[0] || "S").toUpperCase();
+  $("dash-sub").textContent = (me.profile && me.profile.home_location) || "Host dashboard";
+  $("dash-roles").innerHTML = me.roles.map((r) =>
+    '<span class="chip' + (r.grant_status === "active" ? "" : " pending") + '">' + esc(r.role) + "</span>"
+  ).join("");
+  $("dash-norole").innerHTML = hasHostRole()
+    ? ""
+    : '<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 6px">Start hosting</h3>' +
+      '<p class="muted small" style="margin:0 0 12px">Your account does not hold the host role yet. Add it to this same account, no second login, and your listings live here.</p>' +
+      '<button class="btn secondary" id="add-host-role">Add the host role</button></div>';
+  const addBtn = $("add-host-role");
+  if (addBtn) addBtn.addEventListener("click", addHostRole);
+  $("dash-listings").innerHTML = state.listings.length
+    ? state.listings.map((l) =>
+      '<button class="listingcard" data-listing="' + esc(l.id) + '">' +
+      '<span class="thumb" style="background:' + listingGradient(l) + '">' + listingGlyph(l) + "</span>" +
+      '<span><b>' + esc(l.title || "Untitled listing") + '</b><span class="meta">' +
+      esc([l.address && l.address.city, l.state].filter(Boolean).join(", ") || "No location yet") +
+      " &middot; Sleeps " + esc(l.capacity ?? "?") + '</span><br><span class="pill ' + esc(l.status) + '">' + esc(l.status) + "</span></span>" +
+      '<span class="feepct"><b>' + esc(l.fee_pct_display) + '%</b><br><span class="meta">per booking</span></span></button>'
+    ).join("")
+    : '<div class="empty">No listings yet.<br>Your first listing starts with the button below.</div>';
+  document.querySelectorAll("[data-listing]").forEach((el) => {
+    el.addEventListener("click", () => openEditor(el.getAttribute("data-listing")));
+  });
+  $("dash-note").textContent = state.live ? "" : "Preview data: sample listings shaped like the live ones.";
+  show("scr-dash");
+}
+async function addHostRole() {
+  if (!state.live) {
+    state.me.roles.push({ role: "host", grant_status: "pending_verification" });
+    enterDash();
+    toast("Host role added in preview mode.");
+    return;
+  }
+  try {
+    await fn("/api/bootstrap", { method: "POST", body: JSON.stringify({ role: "host", created_via_surface: "hosts" }) });
+    await loadLive();
+    enterDash();
+    toast("Host role added to your account.");
+  } catch (e) { toast(e.message); }
+}
+async function newListing() {
+  if (!hasHostRole()) { toast("Add the host role first, it takes one tap above."); return; }
+  if (!state.live) {
+    const l = {
+      id: "fx-l" + Date.now(), host_account_id: "fixture", business_id: null, type: "stay",
+      title: "", status: "draft", address: {}, county: null, state: null, country: "US", geo: null,
+      personas: [], event_eligible: false, rv_flag: false, capacity: null, bedrooms: null,
+      bathrooms: null, lock_type: null, accessibility_features: [], base_price_cents: null,
+      cleaning_fee_cents: 0, dynamic_pricing_config: null,
+      cancellation_policy: { base: "loose_platform", strength: "loose" },
+      rebooking_guarantee: false, guest_threshold_pct: null, verified_listing: false,
+      ical_import_refs: [], ical_export_token: "fixturetokennew" + Date.now(),
+      fee_pct_display: 0, created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      photos: [], fee_features: [], checkout_items: [], _avail: {},
+    };
+    state.listings.unshift(l);
+    openEditor(l.id);
+    return;
+  }
+  try {
+    const res = await fn("/api/listings", { method: "POST", body: JSON.stringify({ title: "Untitled listing" }) });
+    state.listings.unshift(res.listing);
+    openEditor(res.listing.id);
+  } catch (e) { toast(e.message); }
+}
+
+/* Editor hub */
+const EDIT_STEPS = [
+  { key: "basics", glyph: "&#127968;", title: "Basics", blurb: "Title, address, county, rooms, prices", screen: "scr-ed-basics" },
+  { key: "photos", glyph: "&#128247;", title: "Photos", blurb: "Your cover and gallery references", screen: "scr-ed-photos" },
+  { key: "persona", glyph: "&#129489;", title: "Who it suits", blurb: "Guest types, events, camper and RV", screen: "scr-ed-persona" },
+  { key: "access", glyph: "&#9855;", title: "Accessibility", blurb: "Features guests can search and filter on", screen: "scr-ed-access" },
+  { key: "fees", glyph: "&#37;", title: "Features and fees", blurb: "Opt-in features set your per-booking fee", screen: "scr-ed-fees" },
+  { key: "checkout", glyph: "&#9989;", title: "Checkout list", blurb: "The to-do list guests complete at checkout", screen: "scr-ed-checkout" },
+  { key: "lock", glyph: "&#128273;", title: "Lock and policies", blurb: "Lock type, thresholds, cancellation", screen: "scr-ed-lock" },
+  { key: "calendar", glyph: "&#128197;", title: "Availability calendar", blurb: "Block days and sync other calendars", screen: "scr-calendar" },
+];
+function openEditor(id) {
+  state.editId = id;
+  const l = currentListing();
+  if (!l) { enterDash(); return; }
+  $("edit-title").textContent = l.title || "Untitled listing";
+  $("edit-where").textContent = [l.address && l.address.city, l.county ? l.county + " County" : null, l.state].filter(Boolean).join(", ") || "No location yet";
+  const st = $("edit-status");
+  st.textContent = l.status;
+  st.className = "pill " + l.status;
+  $("edit-feepct").textContent = l.fee_pct_display + "%";
+  $("edit-publish").style.display = l.status === "live" ? "none" : "block";
+  $("edit-unpublish").style.display = l.status === "live" ? "block" : "none";
+  $("edit-menu").innerHTML = EDIT_STEPS.map((s) =>
+    '<button class="menuitem" data-step="' + s.key + '"><span style="font-size:22px">' + s.glyph + '</span><span><b>' + s.title + "</b><span>" + s.blurb + '</span></span><span class="chev">&#8250;</span></button>'
+  ).join("");
+  document.querySelectorAll("[data-step]").forEach((el) => {
+    el.addEventListener("click", () => openStep(el.getAttribute("data-step")));
+  });
+  show("scr-edit");
+}
+function openStep(key) {
+  const step = EDIT_STEPS.find((s) => s.key === key);
+  if (!step) return;
+  if (key === "basics") fillBasics();
+  if (key === "photos") renderPhotos();
+  if (key === "persona") fillPersona();
+  if (key === "access") fillAccess();
+  if (key === "fees") renderFees();
+  if (key === "checkout") fillCheckout();
+  if (key === "lock") fillLock();
+  if (key === "calendar") { openCalendar(); return; }
+  show(step.screen);
+}
+async function saveListingFields(fields, okMsg) {
+  const l = currentListing();
+  if (!l) return;
+  if (!state.live) {
+    Object.assign(l, fields);
+    l.updated_at = new Date().toISOString();
+    toast(okMsg || "Saved in preview mode.");
+    openEditor(l.id);
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id), {
+      method: "PATCH",
+      body: JSON.stringify(fields),
+    });
+    const idx = state.listings.findIndex((x) => x.id === l.id);
+    if (idx >= 0) state.listings[idx] = res.listing;
+    toast(okMsg || "Saved.");
+    openEditor(l.id);
+  } catch (e) { toast(e.message); }
+}
+async function publishListing() {
+  const l = currentListing();
+  if (!l) return;
+  if (!l.county) { toast("Add the county in Basics first. A listing cannot go live without it."); openStep("basics"); return; }
+  if (!state.live) {
+    l.status = "live";
+    toast("Published in preview mode.");
+    openEditor(l.id);
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/publish", { method: "POST", body: "{}" });
+    const idx = state.listings.findIndex((x) => x.id === l.id);
+    if (idx >= 0) state.listings[idx] = res.listing;
+    toast("Your listing is live.");
+    openEditor(l.id);
+  } catch (e) { toast(e.message); }
+}
+async function unpublishListing() {
+  const l = currentListing();
+  if (!l) return;
+  if (!state.live) {
+    l.status = "paused";
+    toast("Unpublished in preview mode.");
+    openEditor(l.id);
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/unpublish", { method: "POST", body: "{}" });
+    const idx = state.listings.findIndex((x) => x.id === l.id);
+    if (idx >= 0) state.listings[idx] = res.listing;
+    toast("Listing paused. It is no longer bookable.");
+    openEditor(l.id);
+  } catch (e) { toast(e.message); }
+}
+
+/* Editor: basics */
+function fillBasics() {
+  const l = currentListing();
+  state.draftType = l.type || "stay";
+  $("b-title").value = l.title || "";
+  $("b-line1").value = (l.address && l.address.line1) || "";
+  $("b-city").value = (l.address && l.address.city) || "";
+  $("b-state").value = l.state || "";
+  $("b-county").value = l.county || "";
+  $("b-country").value = l.country || "US";
+  $("b-capacity").value = l.capacity ?? "";
+  $("b-bedrooms").value = l.bedrooms ?? "";
+  $("b-bathrooms").value = l.bathrooms ?? "";
+  $("b-price").value = dollars(l.base_price_cents);
+  $("b-cleaning").value = dollars(l.cleaning_fee_cents);
+  document.querySelectorAll("#b-type .selchip").forEach((c) =>
+    c.classList.toggle("on", c.getAttribute("data-type") === state.draftType));
+}
+function saveBasics() {
+  const num = (id) => {
+    const v = $(id).value.trim();
+    return v === "" ? null : Number(v);
+  };
+  const cents = (id) => {
+    const v = $(id).value.trim();
+    return v === "" ? null : Math.round(Number(v) * 100);
+  };
+  saveListingFields({
+    title: $("b-title").value.trim() || "Untitled listing",
+    type: state.draftType,
+    address: { line1: $("b-line1").value.trim(), city: $("b-city").value.trim() },
+    county: $("b-county").value.trim() || null,
+    state: $("b-state").value.trim() || null,
+    country: $("b-country").value.trim() || "US",
+    capacity: num("b-capacity"),
+    bedrooms: num("b-bedrooms"),
+    bathrooms: num("b-bathrooms"),
+    base_price_cents: cents("b-price"),
+    cleaning_fee_cents: cents("b-cleaning"),
+  });
+}
+
+/* Editor: photos */
+function renderPhotos() {
+  const l = currentListing();
+  const photos = (l.photos || []).slice().sort((a, b) => a.sort - b.sort);
+  $("photo-list").innerHTML = photos.length
+    ? photos.map((p) =>
+      '<div class="photorow"><span class="photothumb">' + (p.is_cover ? "&#9733;" : "&#128247;") + "</span>" +
+      '<span class="url">' + esc(p.url) + (p.is_cover ? ' <b style="color:var(--coral)">Cover</b>' : "") + "</span>" +
+      '<button class="x" data-delphoto="' + esc(p.id) + '" aria-label="Remove photo">&#10005;</button></div>'
+    ).join("")
+    : '<div class="empty">No photos yet. Add your first photo reference below.</div>';
+  document.querySelectorAll("[data-delphoto]").forEach((el) => {
+    el.addEventListener("click", () => deletePhoto(el.getAttribute("data-delphoto")));
+  });
+}
+async function addPhoto() {
+  const l = currentListing();
+  const url = $("p-url").value.trim();
+  if (!url) { toast("Paste a photo link first."); return; }
+  if (!state.live) {
+    l.photos = l.photos || [];
+    l.photos.push({ id: "fx-p" + Date.now(), url, sort: l.photos.length, is_cover: l.photos.length === 0 });
+    $("p-url").value = "";
+    renderPhotos();
+    toast("Photo added in preview mode.");
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/photos", {
+      method: "POST",
+      body: JSON.stringify({ url }),
+    });
+    l.photos = res.photos;
+    $("p-url").value = "";
+    renderPhotos();
+    toast("Photo added.");
+  } catch (e) { toast(e.message); }
+}
+async function deletePhoto(photoId) {
+  const l = currentListing();
+  if (!state.live) {
+    l.photos = (l.photos || []).filter((p) => p.id !== photoId);
+    if (l.photos.length && !l.photos.some((p) => p.is_cover)) l.photos[0].is_cover = true;
+    renderPhotos();
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/photos/" + encodeURIComponent(photoId), { method: "DELETE" });
+    l.photos = res.photos;
+    renderPhotos();
+  } catch (e) { toast(e.message); }
+}
+
+/* Editor: personas, events, RV */
+function fillPersona() {
+  const l = currentListing();
+  $("persona-chips").innerHTML = PERSONA_META.map((p) =>
+    '<button class="selchip' + (l.personas.includes(p.key) ? " on" : "") + '" data-persona="' + p.key + '">' + p.label + "</button>"
+  ).join("");
+  document.querySelectorAll("[data-persona]").forEach((el) => {
+    el.addEventListener("click", () => el.classList.toggle("on"));
+  });
+  setToggle("t-events", Boolean(l.event_eligible));
+  setToggle("t-rv", Boolean(l.rv_flag));
+}
+function setToggle(id, on) {
+  const el = $(id);
+  el.classList.toggle("on", Boolean(on));
+  el.setAttribute("aria-checked", on ? "true" : "false");
+}
+function toggleOn(id) { return $(id).classList.contains("on"); }
+function savePersona() {
+  const personas = Array.from(document.querySelectorAll("[data-persona].on")).map((el) => el.getAttribute("data-persona"));
+  saveListingFields({
+    personas,
+    event_eligible: toggleOn("t-events"),
+    rv_flag: toggleOn("t-rv"),
+  });
+}
+
+/* Editor: accessibility */
+function fillAccess() {
+  const l = currentListing();
+  $("access-list").innerHTML = ACCESS_META.map((a) =>
+    '<label class="checkrow"><input type="checkbox" data-access="' + a.key + '"' + (l.accessibility_features.includes(a.key) ? " checked" : "") + "><span>" + a.label + "</span></label>"
+  ).join("");
+}
+function saveAccess() {
+  const features = Array.from(document.querySelectorAll("[data-access]:checked")).map((el) => el.getAttribute("data-access"));
+  saveListingFields({ accessibility_features: features });
+}
+
+/* Editor: fee features */
+function selectionMap(l) {
+  const m = {};
+  (l.fee_features || []).forEach((s) => { m[s.feature_key] = s; });
+  return m;
+}
+function renderFees() {
+  const l = currentListing();
+  $("fee-big").textContent = l.fee_pct_display + "%";
+  const sel = selectionMap(l);
+  $("fee-list").innerHTML = state.feeCatalog.map((f) => {
+    const on = Boolean(sel[f.feature_key] && sel[f.feature_key].enabled);
+    return '<div class="feerow"><span><b>' + esc(f.label) + '</b><span>' + esc(f.description) + "</span></span>" +
+      '<span style="text-align:right"><b>' + esc(f.per_booking_pct) + '%</b><br><button class="switch' + (on ? " on" : "") +
+      '" data-fee="' + esc(f.feature_key) + '" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="Toggle ' + esc(f.label) + '"><span class="knob"></span></button></span></div>';
+  }).join("");
+  document.querySelectorAll("[data-fee]").forEach((el) => {
+    el.addEventListener("click", () => toggleFee(el.getAttribute("data-fee")));
+  });
+}
+async function toggleFee(key) {
+  const l = currentListing();
+  const sel = selectionMap(l);
+  const catalog = {};
+  state.feeCatalog.forEach((f) => { catalog[f.feature_key] = f; });
+  const next = {};
+  state.feeCatalog.forEach((f) => {
+    const was = Boolean(sel[f.feature_key] && sel[f.feature_key].enabled);
+    const on = f.feature_key === key ? !was : was;
+    next[f.feature_key] = {
+      feature_key: f.feature_key,
+      enabled: on,
+      per_booking_pct_snapshot: sel[f.feature_key] ? sel[f.feature_key].per_booking_pct_snapshot : f.per_booking_pct,
+    };
+  });
+  const pct = Object.values(next).reduce((sum, s) => sum + (s.enabled ? s.per_booking_pct_snapshot : 0), 0);
+  if (!state.live) {
+    l.fee_features = Object.values(next);
+    l.fee_pct_display = pct;
+    renderFees();
+    toast("Fee display updated in preview mode.");
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/fee-features", {
+      method: "PUT",
+      body: JSON.stringify({ selections: Object.values(next).map((s) => ({ feature_key: s.feature_key, enabled: s.enabled })) }),
+    });
+    l.fee_features = res.selections;
+    l.fee_pct_display = res.fee_pct_display;
+    renderFees();
+    toast("Your per-booking fee is now " + res.fee_pct_display + "%.");
+  } catch (e) { toast(e.message); }
+}
+
+/* Editor: checkout requirements */
+function fillCheckout() {
+  const l = currentListing();
+  state.coItems = clone(l.checkout_items || []);
+  renderCheckoutItems();
+}
+function renderCheckoutItems() {
+  $("co-list").innerHTML = state.coItems.length
+    ? state.coItems.map((it, i) =>
+      '<div class="corow"><span>' + esc(it.label) + (it.requires_photo ? ' <span class="pill live">photo</span>' : "") + "</span>" +
+      '<button class="x" data-delco="' + i + '" aria-label="Remove item">&#10005;</button></div>'
+    ).join("")
+    : '<div class="empty">No checkout items yet.</div>';
+  document.querySelectorAll("[data-delco]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.coItems.splice(Number(el.getAttribute("data-delco")), 1);
+      renderCheckoutItems();
+    });
+  });
+}
+function addCheckoutItem() {
+  const label = $("co-label").value.trim();
+  if (!label) { toast("Write the item first."); return; }
+  state.coItems.push({ label, requires_photo: $("co-photo").checked });
+  $("co-label").value = "";
+  $("co-photo").checked = false;
+  renderCheckoutItems();
+}
+async function saveCheckout() {
+  const l = currentListing();
+  if (!state.live) {
+    l.checkout_items = clone(state.coItems);
+    toast("Checkout list saved in preview mode.");
+    openEditor(l.id);
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/checkout-requirements", {
+      method: "PUT",
+      body: JSON.stringify({ items: state.coItems }),
+    });
+    l.checkout_items = res.items;
+    toast("Checkout list saved.");
+    openEditor(l.id);
+  } catch (e) { toast(e.message); }
+}
+
+/* Editor: lock and policies */
+function fillLock() {
+  const l = currentListing();
+  state.draftLock = l.lock_type || null;
+  $("lock-chips").innerHTML = LOCK_META.map((m) =>
+    '<button class="selchip' + (state.draftLock === m.key ? " on" : "") + '" data-lock="' + m.key + '">' + m.label + "</button>"
+  ).join("");
+  document.querySelectorAll("[data-lock]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.draftLock = el.getAttribute("data-lock");
+      document.querySelectorAll("[data-lock]").forEach((c) => c.classList.toggle("on", c.getAttribute("data-lock") === state.draftLock));
+    });
+  });
+  setToggle("t-rebook", Boolean(l.rebooking_guarantee));
+  $("lk-threshold").value = l.guest_threshold_pct ?? "";
+  $("lk-cancel").value = (l.cancellation_policy && l.cancellation_policy.strength) || "loose";
+}
+function saveLock() {
+  const t = $("lk-threshold").value.trim();
+  saveListingFields({
+    lock_type: state.draftLock,
+    rebooking_guarantee: toggleOn("t-rebook"),
+    guest_threshold_pct: t === "" ? null : Number(t),
+    cancellation_policy: { base: "loose_platform", strength: $("lk-cancel").value },
+  });
+}
+
+/* Availability calendar */
+async function openCalendar() {
+  const l = currentListing();
+  if (!l) return;
+  if (!state.cal.cursor) {
+    const now = new Date();
+    state.cal.cursor = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  }
+  await loadCalendarMonth();
+  show("scr-calendar");
+}
+async function loadCalendarMonth() {
+  const l = currentListing();
+  const cur = state.cal.cursor;
+  const from = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth(), 1));
+  const to = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 0));
+  state.cal.days = {};
+  if (!state.live) {
+    Object.entries(l._avail || {}).forEach(([d, row]) => {
+      if (d >= dateStr(from) && d <= dateStr(to)) state.cal.days[d] = row;
+    });
+  } else {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/availability?from=" + dateStr(from) + "&to=" + dateStr(to));
+    (res.days || []).forEach((row) => { state.cal.days[row.date] = row; });
+  }
+  renderCalendar();
+}
+function renderCalendar() {
+  const cur = state.cal.cursor;
+  const year = cur.getUTCFullYear();
+  const month = cur.getUTCMonth();
+  $("cal-title").textContent = cur.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  $("cal-dow").innerHTML = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => "<span class=\"caldow\">" + d + "</span>").join("");
+  const firstDow = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const today = dateStr(new Date());
+  let html = "";
+  for (let i = 0; i < firstDow; i++) html += '<span class="calday blank"></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = dateStr(new Date(Date.UTC(year, month, d)));
+    const row = state.cal.days[ds];
+    let cls = "calday";
+    if (ds === today) cls += " today";
+    if (row && row.state === "booked") cls += " booked";
+    else if (row && row.state === "blocked" && row.source === "ical") cls += " ext";
+    else if (row && row.state === "blocked") cls += " blocked";
+    html += '<button class="' + cls + '" data-day="' + ds + '">' + d + "</button>";
+  }
+  $("cal-grid").innerHTML = html;
+  document.querySelectorAll("[data-day]").forEach((el) => {
+    el.addEventListener("click", () => toggleDay(el.getAttribute("data-day")));
+  });
+}
+async function toggleDay(ds) {
+  const l = currentListing();
+  const row = state.cal.days[ds];
+  if (row && row.state === "booked") { toast("That day is booked. Bookings always win over blocks."); return; }
+  if (row && row.source === "ical") { toast("That day is held by a connected calendar. Change it in that calendar, or remove the connection."); return; }
+  const next = row && row.state === "blocked" ? "available" : "blocked";
+  if (!state.live) {
+    l._avail = l._avail || {};
+    if (next === "available") delete l._avail[ds]; else l._avail[ds] = { state: "blocked", source: "platform" };
+    if (next === "available") delete state.cal.days[ds]; else state.cal.days[ds] = { state: "blocked", source: "platform" };
+    renderCalendar();
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/availability", {
+      method: "PUT",
+      body: JSON.stringify({ changes: [{ date: ds, state: next }] }),
+    });
+    if (res.skipped && res.skipped.length) { toast("That day could not be changed: " + res.skipped[0].reason + "."); return; }
+    if (next === "available") delete state.cal.days[ds];
+    (res.days || []).forEach((r) => { state.cal.days[r.date] = r; });
+    renderCalendar();
+  } catch (e) { toast(e.message); }
+}
+async function calShift(delta) {
+  const cur = state.cal.cursor;
+  state.cal.cursor = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + delta, 1));
+  await loadCalendarMonth();
+}
+
+/* iCal panel and calendar connections */
+function exportUrl(l) {
+  const base = DEPLOY.supabaseUrl || PROJECT_URL;
+  return base + "/functions/v1/suiter-stays/ical/" + l.ical_export_token + ".ics";
+}
+function openIcal(listingId) {
+  state.icalListingId = listingId || null;
+  const l = listingId ? state.listings.find((x) => x.id === listingId) : null;
+  $("ical-main-card").style.display = l ? "block" : "none";
+  $("ical-conn-title").textContent = l ? "Connected calendars" : "Your connected calendars";
+  if (l) $("ical-export").value = exportUrl(l);
+  renderConnections();
+  show("scr-ical");
+}
+function renderConnections() {
+  const list = state.connections.filter((c) =>
+    state.icalListingId ? (c.listing_id === state.icalListingId || c.listing_id === null) : true);
+  $("conn-list").innerHTML = list.length
+    ? list.map((c) =>
+      '<div class="connrow"><span><b>' + esc(c.label || PROVIDER_LABEL[c.provider] || c.provider) + "</b>" +
+      '<span class="meta">' + esc(PROVIDER_LABEL[c.provider] || c.provider) +
+      (c.listing_id ? " &middot; this listing" : " &middot; your account") +
+      " &middot; " + esc(c.status) +
+      (c.last_synced_at ? " &middot; synced " + esc(String(c.last_synced_at).slice(0, 10)) : "") + "</span></span>" +
+      '<span style="display:flex;gap:6px">' +
+      (c.feed_url ? '<button class="btn secondary" style="width:auto;padding:8px 12px" data-sync="' + esc(c.id) + '">Sync now</button>' : "") +
+      '<button class="x" data-delconn="' + esc(c.id) + '" aria-label="Remove connection">&#10005;</button></span></div>'
+    ).join("")
+    : '<div class="empty">No calendars connected yet.</div>';
+  document.querySelectorAll("[data-sync]").forEach((el) => {
+    el.addEventListener("click", () => syncConnection(el.getAttribute("data-sync")));
+  });
+  document.querySelectorAll("[data-delconn]").forEach((el) => {
+    el.addEventListener("click", () => removeConnection(el.getAttribute("data-delconn")));
+  });
+}
+async function importIcal() {
+  const l = currentListing();
+  const feed = $("ical-url").value.trim();
+  if (!l || !feed) { toast("Paste the calendar feed link first."); return; }
+  if (!state.live) {
+    const c = {
+      id: "fx-c" + Date.now(), account_id: "fixture", listing_id: l.id, provider: "ics_generic",
+      direction: "pull", external_calendar_ref: null, credential_ref: null, feed_url: feed,
+      label: "Imported calendar", status: "active", last_synced_at: new Date().toISOString(),
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    };
+    state.connections.unshift(c);
+    if (!l.ical_import_refs.includes(c.id)) l.ical_import_refs.push(c.id);
+    $("ical-url").value = "";
+    renderConnections();
+    toast("Calendar connected in preview mode.");
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/ical-import", {
+      method: "POST",
+      body: JSON.stringify({ feed_url: feed }),
+    });
+    const idx = state.connections.findIndex((x) => x.id === res.connection.id);
+    if (idx >= 0) state.connections[idx] = res.connection; else state.connections.unshift(res.connection);
+    $("ical-url").value = "";
+    renderConnections();
+    await loadCalendarMonth();
+    toast("Calendar connected. " + res.days_imported + " days are now blocked from it.");
+  } catch (e) { toast(e.message); }
+}
+async function syncConnection(connId) {
+  const l = currentListing();
+  const c = state.connections.find((x) => x.id === connId);
+  if (!c) return;
+  if (!state.live) {
+    c.last_synced_at = new Date().toISOString();
+    renderConnections();
+    toast("Synced in preview mode.");
+    return;
+  }
+  if (!l) { toast("Open the listing calendar to sync a listing calendar."); return; }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/ical-sync", {
+      method: "POST",
+      body: JSON.stringify({ connection_id: connId }),
+    });
+    c.last_synced_at = new Date().toISOString();
+    renderConnections();
+    await loadCalendarMonth();
+    toast("Synced. " + res.days_imported + " days blocked from that calendar.");
+  } catch (e) { toast(e.message); }
+}
+async function removeConnection(connId) {
+  if (!state.live) {
+    state.connections = state.connections.filter((x) => x.id !== connId);
+    renderConnections();
+    toast("Connection removed in preview mode.");
+    return;
+  }
+  try {
+    await fn("/api/calendar/connections/" + encodeURIComponent(connId), { method: "DELETE" });
+    state.connections = state.connections.filter((x) => x.id !== connId);
+    renderConnections();
+    toast("Connection removed. Its blocks are gone too.");
+  } catch (e) { toast(e.message); }
+}
+async function addProviderRecord() {
+  const provider = $("conn-provider").value;
+  const label = $("conn-label").value.trim() || PROVIDER_LABEL[provider];
+  if (!state.live) {
+    state.connections.unshift({
+      id: "fx-c" + Date.now(), account_id: "fixture", listing_id: null, provider,
+      direction: "both", external_calendar_ref: null, credential_ref: null, feed_url: null,
+      label, status: "active", last_synced_at: null,
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    });
+    $("conn-label").value = "";
+    renderConnections();
+    toast("Connection record saved in preview mode.");
+    return;
+  }
+  try {
+    const res = await fn("/api/calendar/connections", {
+      method: "POST",
+      body: JSON.stringify({ provider, label, direction: "both" }),
+    });
+    state.connections.unshift(res.connection);
+    $("conn-label").value = "";
+    renderConnections();
+    toast("Connection record saved. Sign-in connect arrives in a later pass.");
+  } catch (e) { toast(e.message); }
+}
+
+/* Landing backdrop: a slow, blurred scroll through this app's own
+   screens, rendered live from the same markup (backdrop ruling).
+   Same mechanism as the Feeds shell: the backdrop DOM is built here,
+   panels are clones of the real screens in fixture state, stripped of
+   ids and interactivity, and the track holds the set twice so the
+   vertical loop is seamless. */
+function buildBackdrop() {
+  const bd = document.createElement("div");
+  bd.className = "backdrop";
+  bd.setAttribute("aria-hidden", "true");
+  const scale = document.createElement("div");
+  scale.className = "backdrop-scale";
+  const track = document.createElement("div");
+  track.className = "backdrop-track";
+  const panels = [];
+  ["scr-dash", "scr-edit", "scr-ed-fees", "scr-calendar", "scr-role", "scr-signup"].forEach((id) => {
+    const src = $(id);
+    if (!src) return;
+    const c = src.cloneNode(true);
+    c.removeAttribute("id");
+    c.classList.remove("active");
+    c.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    c.querySelectorAll("button, input, select, textarea, a").forEach((n) => {
+      n.setAttribute("tabindex", "-1");
+      if (n.tagName === "BUTTON" || n.tagName === "INPUT" || n.tagName === "SELECT" || n.tagName === "TEXTAREA") n.disabled = true;
+      n.removeAttribute("href");
+    });
+    panels.push(c);
+  });
+  panels.forEach((p) => track.appendChild(p));
+  panels.forEach((p) => track.appendChild(p.cloneNode(true)));
+  scale.appendChild(track);
+  bd.appendChild(scale);
+  const wash = document.createElement("div");
+  wash.className = "backdrop-wash";
+  bd.appendChild(wash);
+  document.body.insertBefore(bd, document.body.firstChild);
+}
+
+/* Wiring */
+function wire() {
+  document.querySelectorAll("[data-back]").forEach((el) => {
+    el.addEventListener("click", () => show(el.getAttribute("data-back")));
+  });
+  $("landing-host").addEventListener("click", () => {
+    state.role = "host";
+    $("signup-title").textContent = "Create your host account";
+    show("scr-signup");
+  });
+  $("landing-login").addEventListener("click", () => show("scr-login"));
+  $("landing-roles").addEventListener("click", () => show("scr-role"));
+  $("goto-login").addEventListener("click", () => show("scr-login"));
+  $("su-go").addEventListener("click", doSignup);
+  $("li-go").addEventListener("click", doLogin);
+  $("new-listing").addEventListener("click", newListing);
+  $("dash-calendars").addEventListener("click", () => openIcal(null));
+  $("logout").addEventListener("click", () => {
+    state.token = null;
+    state.me = null;
+    show("scr-landing");
+  });
+  $("edit-publish").addEventListener("click", publishListing);
+  $("edit-unpublish").addEventListener("click", unpublishListing);
+  document.querySelectorAll("#b-type .selchip").forEach((c) => {
+    c.addEventListener("click", () => {
+      state.draftType = c.getAttribute("data-type");
+      document.querySelectorAll("#b-type .selchip").forEach((x) => x.classList.toggle("on", x === c));
+    });
+  });
+  $("b-save").addEventListener("click", saveBasics);
+  $("p-add").addEventListener("click", addPhoto);
+  $("persona-save").addEventListener("click", savePersona);
+  $("access-save").addEventListener("click", saveAccess);
+  $("co-add").addEventListener("click", addCheckoutItem);
+  $("co-save").addEventListener("click", saveCheckout);
+  $("lk-save").addEventListener("click", saveLock);
+  ["t-events", "t-rv", "t-rebook"].forEach((id) => {
+    $(id).addEventListener("click", () => setToggle(id, !toggleOn(id)));
+  });
+  $("cal-prev").addEventListener("click", () => calShift(-1));
+  $("cal-next").addEventListener("click", () => calShift(1));
+  $("cal-connect").addEventListener("click", () => openIcal(state.editId));
+  $("ical-back").addEventListener("click", () => {
+    if (state.icalListingId) { openCalendar(); } else { enterDash(); }
+  });
+  $("ical-copy").addEventListener("click", () => {
+    const input = $("ical-export");
+    input.select();
+    const done = () => toast("Calendar link copied.");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value).then(done).catch(() => { document.execCommand("copy"); done(); });
+    } else {
+      document.execCommand("copy");
+      done();
+    }
+  });
+  $("ical-import").addEventListener("click", importIcal);
+  $("conn-add").addEventListener("click", addProviderRecord);
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+
+/* Boot: render the app in fixture state first (the backdrop scrolls
+   the real screens), then land on the shared landing. */
+(function boot() {
+  renderRoles();
+  state.me = clone(FIXTURE_ME);
+  state.listings = clone(FIXTURE_LISTINGS);
+  state.feeCatalog = clone(FIXTURE_FEE_FEATURES);
+  state.connections = clone(FIXTURE_CONNECTIONS);
+  enterDash();
+  openEditor(state.listings[0].id);
+  renderFees();
+  state.cal.cursor = null;
+  const now = new Date();
+  state.cal.cursor = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  loadCalendarMonth();
+  buildBackdrop();
+  wire();
+  state.me = null;
+  state.listings = [];
+  show("scr-landing");
+})();
+</script>
+</body>
+</html>
