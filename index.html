@@ -257,6 +257,7 @@
     <div style="height:14px"></div>
     <div class="stack">
       <button class="menuitem" id="dash-finance"><span style="font-size:22px">&#128176;</span><span><b>Finance</b><span>Profit and loss, rent roll, insights, and owner reports</span></span><span class="chev">&#8250;</span></button>
+      <button class="menuitem" id="dash-reviews"><span style="font-size:22px">&#11088;</span><span><b>Guest reviews</b><span>Review guests after completed stays</span></span><span class="chev">&#8250;</span></button>
       <button class="menuitem" id="dash-tastes"><span style="font-size:22px">&#127860;</span><span><b>Tastes</b><span>Requests, pitches, and local Tastes for your listings</span></span><span class="chev">&#8250;</span></button>
       <button class="menuitem" id="dash-calendars"><span style="font-size:22px">&#128197;</span><span><b>Connected calendars</b><span>Your calendars across every listing</span></span><span class="chev">&#8250;</span></button>
       <button class="btn ghost" id="logout">Log out</button>
@@ -487,6 +488,15 @@
 </section>
 
 <!-- Screen: availability calendar -->
+<!-- Screen: guest reviews -->
+<section class="screen" id="scr-reviews" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-dash" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Guest reviews</h2></div>
+    <p class="muted small">Reviews are blind: neither side sees the other until both are in, or the window closes. Your answers feed the style lines on your guest's profile.</p>
+    <div id="reviews-list"></div>
+  </div>
+</section>
+
 <section class="screen" id="scr-calendar" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Availability</h2></div>
@@ -1912,6 +1922,67 @@ async function loadTasteBrowse() {
 
   $("dash-calendars").addEventListener("click", () => openIcal(null));
   $("dash-finance").addEventListener("click", () => { show("scr-finance"); renderFinance(); });
+
+/* ---------------- Guest reviews (host side) ---------------- */
+const REVIEW_QS_GUEST = [
+  { ref: "hg_comm", text: "How was communication with this guest?", taps: ["Quick and clear", "Fine", "Hard to reach"] },
+  { ref: "hg_clean", text: "How did they leave the home?", taps: ["Close to how they found it", "Mostly tidy", "Needed a full reset"] },
+  { ref: "hg_rules", text: "How did they treat the house rules?", taps: ["Followed them to the letter", "Mostly followed", "Rules were a struggle"] },
+  { ref: "hg_consider", text: "How considerate were they of neighbors and the home?", taps: ["Very considerate", "No issues", "There were complaints or damage"] },
+  { ref: "hg_flex", text: "How did they handle any changes or hiccups?", taps: ["Rolled with it", "Managed", "Changes were hard"] },
+];
+const FX_HOST_BOOKINGS = [
+  { id: "fx-b1", status: "completed", check_in: "2026-11-28", check_out: "2026-12-01", nights: 3, listing: { title: "Gulf Breeze Cottage" } },
+];
+async function renderHostReviews() {
+  const box = $("reviews-list");
+  box.innerHTML = '<div class="empty">Loading completed stays</div>';
+  try {
+    let bookings;
+    if (state.live) {
+      const r = await fn("/api/bookings?as=host");
+      bookings = (r.bookings || []).filter((b) => b.status === "completed");
+    } else {
+      bookings = FX_HOST_BOOKINGS;
+    }
+    if (!bookings.length) {
+      box.innerHTML = '<div class="empty">No completed stays yet. When a stay completes, you can review the guest here.</div>';
+      return;
+    }
+    box.innerHTML = bookings.map((b) => {
+      const title = (b.listing && b.listing.title) || "Your listing";
+      return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px;font-size:16px">' + esc(title) + "</h3>" +
+        '<p class="muted small" style="margin:0 0 10px">' + esc(b.check_in) + " to " + esc(b.check_out) + " · " + b.nights + " nights</p>" +
+        '<label class="small" for="hr-rating-' + b.id + '">Overall rating</label>' +
+        '<select id="hr-rating-' + b.id + '" style="width:100%;margin:4px 0 10px"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select>' +
+        REVIEW_QS_GUEST.map((q) => '<label class="small" for="hr-' + q.ref + "-" + b.id + '">' + esc(q.text) + '</label><select id="hr-' + q.ref + "-" + b.id + '" style="width:100%;margin:4px 0 10px"><option value="">No answer</option>' + q.taps.map((t, i) => '<option value="' + i + '">' + esc(t) + "</option>").join("") + "</select>").join("") +
+        '<label class="small" for="hr-body-' + b.id + '">Anything else?</label><textarea id="hr-body-' + b.id + '" rows="3" style="width:100%;margin:4px 0 10px"></textarea>' +
+        '<button class="btn" data-hr-submit="' + b.id + '">Submit review</button></div>';
+    }).join("");
+    box.querySelectorAll("[data-hr-submit]").forEach((el) => {
+      el.addEventListener("click", () => submitHostReview(el.getAttribute("data-hr-submit")));
+    });
+  } catch (e) { box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>"; }
+}
+async function submitHostReview(bookingId) {
+  const taps = {};
+  REVIEW_QS_GUEST.forEach((q) => {
+    const el = $("hr-" + q.ref + "-" + bookingId);
+    if (el && el.value !== "") taps[q.ref] = parseInt(el.value, 10);
+  });
+  const payload = { booking_id: bookingId, rating: parseInt($("hr-rating-" + bookingId).value, 10), body: $("hr-body-" + bookingId).value || null, taps };
+  try {
+    if (state.live) {
+      const r = await fn("/api/reviews", { method: "POST", body: JSON.stringify(payload) });
+      toast(r.state === "published" ? "Review published. Thank you." : "Review saved. It publishes when your guest's review is in, or when the window closes.");
+    } else {
+      toast("Review saved. It publishes when your guest's review is in, or when the window closes.");
+    }
+    renderHostReviews();
+  } catch (e) { toast(e.message); }
+}
+
+  $("dash-reviews").addEventListener("click", () => { show("scr-reviews"); renderHostReviews(); });
   $("dash-tastes").addEventListener("click", () => openTastes());
   $("fee-save").addEventListener("click", () => saveFees());
   $("fee-charity").addEventListener("click", () => toggleCharity());
