@@ -256,6 +256,7 @@
     <button class="btn" id="new-listing">New listing</button>
     <div style="height:14px"></div>
     <div class="stack">
+      <button class="menuitem" id="dash-tastes"><span style="font-size:22px">&#127860;</span><span><b>Tastes</b><span>Requests, pitches, and local Tastes for your listings</span></span><span class="chev">&#8250;</span></button>
       <button class="menuitem" id="dash-calendars"><span style="font-size:22px">&#128197;</span><span><b>Connected calendars</b><span>Your calendars across every listing</span></span><span class="chev">&#8250;</span></button>
       <button class="btn ghost" id="logout">Log out</button>
     </div>
@@ -277,6 +278,8 @@
       <button class="btn" id="edit-publish">Publish listing</button>
       <button class="btn ghost" id="edit-unpublish" style="margin-top:10px">Unpublish</button>
     </div>
+    <div style="height:14px"></div>
+    <div id="edit-tastes"></div>
     <div style="height:14px"></div>
     <div class="stack" id="edit-menu"></div>
   </div>
@@ -493,6 +496,23 @@
       <div style="height:14px"></div>
       <button class="btn secondary" id="conn-add">Save connection record</button>
     </div>
+  </div>
+</section>
+
+<!-- Screen: Tastes (Phase 6). One focus: the host side of the
+     Taste machine. Pitches and requests land here; bids are
+     approved, countered, or declined; approved Tastes become
+     funnel widgets on their listing. Below, the directory of
+     Tastes a host can send a work request to. -->
+<section class="screen" id="scr-tastes" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-dash" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Tastes</h2></div>
+    <h3 style="margin:6px 0 10px">Requests and pitches</h3>
+    <div class="stack" id="taste-inbox"></div>
+    <div style="height:18px"></div>
+    <h3 style="margin:6px 0 10px">Browse Tastes</h3>
+    <p class="muted small" style="margin:0 0 10px">Local people and businesses your guests can book into a stay, once you both approve the pairing for a listing.</p>
+    <div class="stack" id="taste-browse"></div>
   </div>
 </section>
 
@@ -896,6 +916,18 @@ function openEditor(id) {
   $("edit-feepct").textContent = l.fee_pct_display + "%";
   $("edit-publish").style.display = l.status === "live" ? "none" : "block";
   $("edit-unpublish").style.display = l.status === "live" ? "block" : "none";
+  const tw = l.taste_widgets || [];
+  $("edit-tastes").innerHTML =
+    '<div class="card"><h3 style="margin:0 0 6px">Tastes in this listing\'s funnel</h3>' +
+    (tw.length
+      ? tw.map((w) =>
+          '<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>' + esc(w.taste.display_name || "A Taste") + "</b>" +
+          (w.services || []).map((sv) => '<br><span class="muted small">' + esc(sv.name) + (sv.base_price_cents != null ? " &middot; $" + (sv.base_price_cents / 100) : "") + "</span>").join("") +
+          "</div>"
+        ).join("") +
+        '<p class="muted small" style="margin:8px 0 0">Approved for this listing, so guests can add these to a booking. Paid at the till: booked ahead, at check-in; decided mid-stay, at checkout.</p>'
+      : '<p class="muted small" style="margin:0">No Tastes approved for this listing yet. When you and a Taste both approve a pairing for this listing, they appear here as a funnel widget, ready for guests to book.</p>') +
+    "</div>";
   $("edit-menu").innerHTML = EDIT_STEPS.map((s) =>
     '<button class="menuitem" data-step="' + s.key + '"><span style="font-size:22px">' + s.glyph + '</span><span><b>' + s.title + "</b><span>" + s.blurb + '</span></span><span class="chev">&#8250;</span></button>'
   ).join("");
@@ -1505,7 +1537,103 @@ function wire() {
   $("su-go").addEventListener("click", doSignup);
   $("li-go").addEventListener("click", doLogin);
   $("new-listing").addEventListener("click", newListing);
+/* ---------------- Tastes (Phase 6) ---------------- */
+const TASTE_MONEY = (c) => "$" + (Number(c) / 100).toFixed(2).replace(/\.00$/, "");
+async function openTastes() {
+  show("scr-tastes");
+  await Promise.all([loadTasteInbox(), loadTasteBrowse()]);
+}
+async function loadTasteInbox() {
+  const box = $("taste-inbox");
+  if (!state.live) {
+    box.innerHTML = '<div class="empty">Preview mode.<br>Sign in live and the pitches and requests for your listings gather here.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="empty">Loading...</div>';
+  let rels = [];
+  try { rels = (await fn("/api/tastes/relationships?as=host")).relationships || []; }
+  catch (e) { box.innerHTML = '<div class="empty">Requests could not load. Pull to try again from the dashboard.</div>'; return; }
+  if (!rels.length) {
+    box.innerHTML = '<div class="empty">Nothing waiting.<br>When a guest pitches a Taste to you, or a Taste bids on your request, it lands here.</div>';
+    return;
+  }
+  box.innerHTML = rels.map((r) => {
+    let head = "<b>" + esc(r.taste_name || "A Taste") + "</b> &middot; " + esc(r.listing_title || "A listing") +
+      ' <span class="pill ' + (r.status === "approved" ? "live" : "draft") + '">' + esc(r.status) + "</span>";
+    if (r.status === "pitched") head += '<br><span class="muted small">Pitched by ' + esc(r.pitcher_name || "a guest") + (r.pitch_note ? ": " + esc(r.pitch_note) : "") + "</span>";
+    if (r.bid_amount_cents != null) head += '<br><span class="muted small">Bid ' + TASTE_MONEY(r.bid_amount_cents) + (r.bid_services && r.bid_services.length ? " for " + r.bid_services.map((sv) => esc(sv.name)).join(", ") : "") + "</span>";
+    let actions = "";
+    if (r.status === "pitched") {
+      actions = '<label class="f" for="th-terms-' + r.id + '">Terms for the request</label><input class="f" id="th-terms-' + r.id + '" maxlength="300" placeholder="What you are asking for">' +
+        '<div style="height:8px"></div><button class="btn" data-hact="request" data-rel="' + r.id + '">Send the work request</button> ' +
+        '<button class="btn ghost" data-hact="decline" data-rel="' + r.id + '">Decline the pitch</button>';
+    }
+    if (r.status === "bid" || r.status === "negotiating") {
+      actions = '<button class="btn" data-hact="approve" data-rel="' + r.id + '">Approve the bid</button> ' +
+        '<button class="btn ghost" data-hact="decline" data-rel="' + r.id + '">Decline</button>' +
+        (r.status === "bid" ? '<label class="f" for="th-amt-' + r.id + '">Or counter, in dollars</label><input class="f" id="th-amt-' + r.id + '" type="number" min="0" step="1"><div style="height:8px"></div><button class="btn secondary" data-hact="negotiate" data-rel="' + r.id + '">Send counter</button>' : "");
+    }
+    if (r.status === "approved") actions = '<button class="btn ghost" data-hact="end" data-rel="' + r.id + '">End this pairing</button>';
+    return '<div class="card">' + head + (actions ? '<div style="height:10px"></div>' + actions : "") + "</div>";
+  }).join("");
+  box.querySelectorAll("[data-hact]").forEach((el) => el.addEventListener("click", async () => {
+    const relId = el.getAttribute("data-rel");
+    const act = el.getAttribute("data-hact");
+    try {
+      if (act === "request") {
+        const note = ($("th-terms-" + relId) || {}).value || "";
+        await fn("/api/tastes/relationships/" + relId + "/request", { method: "POST", body: JSON.stringify({ terms: note ? { note } : {} }) });
+        toast("Request sent. The Taste can bid now.");
+      } else if (act === "negotiate") {
+        const amt = Number(($("th-amt-" + relId) || {}).value);
+        if (!(amt > 0)) { toast("Put a counter price in first."); return; }
+        await fn("/api/tastes/relationships/" + relId + "/negotiate", { method: "POST", body: JSON.stringify({ amount_cents: Math.round(amt * 100) }) });
+        toast("Counter sent.");
+      } else {
+        await fn("/api/tastes/relationships/" + relId + "/" + act, { method: "POST", body: JSON.stringify({}) });
+        toast(act === "approve" ? "Approved on your side." : act === "end" ? "Pairing ended." : "Declined.");
+      }
+      loadTasteInbox();
+    } catch (e) { toast(e.message); }
+  }));
+}
+async function loadTasteBrowse() {
+  const box = $("taste-browse");
+  if (!state.live) {
+    box.innerHTML = '<div class="empty">Preview mode.<br>Live, every set-up Taste appears here with its services.</div>';
+    return;
+  }
+  let tastes = [];
+  try { tastes = (await fn("/api/tastes")).tastes || []; } catch (e) { /* honest empty below */ }
+  if (!tastes.length) {
+    box.innerHTML = '<div class="empty">No Tastes have set up yet.<br>When local people and businesses open their storefronts, they appear here.</div>';
+    return;
+  }
+  const listingOpts = (state.listings || []).map((l) => '<option value="' + esc(l.id) + '">' + esc(l.title || "Untitled listing") + "</option>").join("");
+  box.innerHTML = tastes.map((t) =>
+    '<div class="card"><b>' + esc(t.profile.display_name || "A Taste") + "</b>" +
+    (t.business ? ' <span class="muted small">' + esc(t.business.legal_name) + "</span>" : "") +
+    (t.service_area ? '<br><span class="muted small">Serves ' + esc(t.service_area) + "</span>" : "") +
+    (t.services || []).map((sv) => '<br><span class="small">' + esc(sv.name) + (sv.base_price_cents != null ? " &middot; " + TASTE_MONEY(sv.base_price_cents) : "") + "</span>").join("") +
+    (listingOpts
+      ? '<label class="f" for="tb-listing-' + t.account_id + '">Send a work request for</label><select class="f" id="tb-listing-' + t.account_id + '">' + listingOpts + '</select><div style="height:8px"></div><button class="btn secondary" data-browse="' + esc(t.account_id) + '">Send request</button>'
+      : '<p class="muted small" style="margin:8px 0 0">Create a listing first, then the request can name it.</p>') +
+    "</div>"
+  ).join("");
+  box.querySelectorAll("[data-browse]").forEach((el) => el.addEventListener("click", async () => {
+    const tasteId = el.getAttribute("data-browse");
+    const listingId = ($("tb-listing-" + tasteId) || {}).value;
+    if (!listingId) return;
+    try {
+      await fn("/api/tastes/relationships", { method: "POST", body: JSON.stringify({ taste_account_id: tasteId, listing_id: listingId, terms: {} }) });
+      toast("Request sent. Watch the inbox above for the bid.");
+      loadTasteInbox();
+    } catch (e) { toast(e.message); }
+  }));
+}
+
   $("dash-calendars").addEventListener("click", () => openIcal(null));
+  $("dash-tastes").addEventListener("click", () => openTastes());
   $("logout").addEventListener("click", () => {
     state.token = null;
     state.me = null;
