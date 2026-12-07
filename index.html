@@ -256,6 +256,7 @@
     <button class="btn" id="new-listing">New listing</button>
     <div style="height:14px"></div>
     <div class="stack">
+      <button class="menuitem" id="dash-finance"><span style="font-size:22px">&#128176;</span><span><b>Finance</b><span>Profit and loss, rent roll, insights, and owner reports</span></span><span class="chev">&#8250;</span></button>
       <button class="menuitem" id="dash-tastes"><span style="font-size:22px">&#127860;</span><span><b>Tastes</b><span>Requests, pitches, and local Tastes for your listings</span></span><span class="chev">&#8250;</span></button>
       <button class="menuitem" id="dash-calendars"><span style="font-size:22px">&#128197;</span><span><b>Connected calendars</b><span>Your calendars across every listing</span></span><span class="chev">&#8250;</span></button>
       <button class="btn ghost" id="logout">Log out</button>
@@ -380,13 +381,62 @@
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Features and fees</h2></div>
     <div class="card center">
       <div class="bigpct" id="fee-big">0%</div>
-      <p class="muted small" style="margin:6px 0 0">Your per-booking platform fee for this listing.<br>You only pay for the features you switch on.</p>
+      <p class="muted small" style="margin:6px 0 0" id="fee-big-note">Your per-booking platform fee for this listing.<br>You only pay for the features you switch on.</p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Fee tiers</h3>
+      <p class="small muted" style="margin:0 0 10px">A tier is a shortcut. Pick one, or set features one by one below.</p>
+      <div id="fee-tiers"></div>
     </div>
     <div style="height:14px"></div>
     <div class="card">
       <div id="fee-list"></div>
-      <p class="small muted" style="margin:12px 0 0">Percentages are placeholders until the platform finance review sets final numbers.</p>
+      <p class="small muted" style="margin:12px 0 0">These are the platform's published per-booking percentages, charged on nightly plus cleaning. The most a listing can pay is 4%.</p>
     </div>
+    <div id="fee-savebar" style="display:none">
+      <div style="height:14px"></div>
+      <div class="card">
+        <p style="margin:0 0 10px" id="fee-save-text"></p>
+        <button class="btn" id="fee-save">Save fee setup</button>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <div class="rowitem">
+        <div style="flex:1"><b>Charity stays</b><span class="small muted" style="display:block">Offer this listing for donated charity stays. Platform and feature fees are waived on those nights.</span></div>
+        <button class="switch" id="fee-charity" role="switch" aria-checked="false" aria-label="Charity stays"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Screen: finance (Phase 7) -->
+<section class="screen" id="scr-finance" style="justify-content:flex-start">
+  <div class="wrap">
+    <div class="topbar"><button class="backbtn" data-back="scr-dash" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Finance</h2></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Portfolio</h3>
+      <div id="fin-portfolio"><p class="muted small" style="margin:0">Loading your numbers.</p></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Per listing</h3>
+      <div id="fin-listings"></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Mid-term rent roll</h3>
+      <div id="fin-rentroll"></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Market and Listing Insights</h3>
+      <div id="fin-insights"></div>
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn" id="fin-export">Export owner report (CSV)</button>
+    <p class="small muted" id="fin-basis" style="margin:12px 0 0"></p>
   </div>
 </section>
 
@@ -573,6 +623,8 @@ const state = {
   me: null,
   listings: [],
   feeCatalog: [],
+  feeTiers: [],
+  feePending: null,
   editId: null,
   draftType: "stay",
   draftLock: null,
@@ -596,16 +648,22 @@ const FIXTURE_ME = {
   listings: [],
 };
 
-/* Fee catalog fixture: mirrors db/migrations/008 seed exactly
-   (placeholder percentages until the Finance design pass). */
+/* Fee catalog fixture: mirrors the ruled catalog after
+   db/migrations/023 (Finance Design Pass, ruled 2026-12-06). The
+   ad pack row is retired from the catalog; it is a revenue share,
+   not a fee. */
 const FIXTURE_FEE_FEATURES = [
   { feature_key: "automated_messaging", label: "Automated guest messaging", description: "The full message lifecycle sent for you, with translation.", per_booking_pct: 1, sort_order: 1 },
-  { feature_key: "dynamic_pricing", label: "Dynamic pricing", description: "Nightly prices that move with demand, set and run from your listing.", per_booking_pct: 2, sort_order: 2 },
+  { feature_key: "dynamic_pricing", label: "Dynamic pricing", description: "Nightly prices that move with demand, set and run from your listing.", per_booking_pct: 1, sort_order: 2 },
   { feature_key: "channel_sync", label: "Channel sync", description: "Availability sync with Airbnb and Vrbo, iCal today and partner API as access lands.", per_booking_pct: 1, sort_order: 3 },
-  { feature_key: "market_insights", label: "Market and Listing Insights", description: "AirDNA-style market data and your listings measured against it.", per_booking_pct: 1, sort_order: 4 },
-  { feature_key: "ad_pack", label: "Host Ad Pack", description: "Local business placements in your guidebook and in the listing itself, most of the fee paid to you.", per_booking_pct: 1, sort_order: 5 },
-  { feature_key: "loyalty_tools", label: "Loyalty program tools", description: "Your own host-funded loyalty program, per listing or across your profile.", per_booking_pct: 1, sort_order: 6 },
-  { feature_key: "owner_reporting", label: "Owner reporting pack", description: "Owner reports you can export and share with your team.", per_booking_pct: 1, sort_order: 7 },
+  { feature_key: "market_insights", label: "Market and Listing Insights", description: "Your listings measured against anonymized platform-wide results, labeled with their basis.", per_booking_pct: 1, sort_order: 4 },
+  { feature_key: "loyalty_tools", label: "Loyalty program tools", description: "Your own host-funded loyalty program, per listing or across your profile.", per_booking_pct: 0, sort_order: 5 },
+  { feature_key: "owner_reporting", label: "Owner reporting pack", description: "Owner reports you can export and share with your team.", per_booking_pct: 0, sort_order: 6 },
+];
+const FIXTURE_FEE_TIERS = [
+  { tier_key: "core", label: "Core", description: "List and book with no platform fee.", per_booking_pct: 0, feature_keys: [], sort_order: 1 },
+  { tier_key: "plus", label: "Plus", description: "Automated messaging and channel sync.", per_booking_pct: 2, feature_keys: ["automated_messaging", "channel_sync"], sort_order: 2 },
+  { tier_key: "pro", label: "Pro", description: "Every fee-bearing feature, priced below the a la carte sum.", per_booking_pct: 3, feature_keys: ["automated_messaging", "dynamic_pricing", "channel_sync", "market_insights"], sort_order: 3 },
 ];
 
 function fixtureAvail() {
@@ -636,7 +694,7 @@ const FIXTURE_LISTINGS = [
     rebooking_guarantee: true, guest_threshold_pct: 80,
     verified_listing: true, ical_import_refs: ["fx-c1"],
     ical_export_token: "fixturetokenl1fixturetokenl1fixturetokenl1fixturetokenl1",
-    fee_pct_display: 4,
+    fee_pct_display: 3, fee_tier_key: null,
     created_at: "2026-11-20T00:00:00Z", updated_at: "2026-12-02T00:00:00Z",
     photos: [
       { id: "fx-p1", url: "https://photos.example.com/gulf-breeze-cottage-1.jpg", sort: 0, is_cover: true },
@@ -644,7 +702,7 @@ const FIXTURE_LISTINGS = [
     ],
     fee_features: [
       { feature_key: "automated_messaging", enabled: true, per_booking_pct_snapshot: 1 },
-      { feature_key: "dynamic_pricing", enabled: true, per_booking_pct_snapshot: 2 },
+      { feature_key: "dynamic_pricing", enabled: true, per_booking_pct_snapshot: 1 },
       { feature_key: "channel_sync", enabled: true, per_booking_pct_snapshot: 1 },
       { feature_key: "market_insights", enabled: false, per_booking_pct_snapshot: 1 },
     ],
@@ -752,6 +810,7 @@ function fixtureEnter() {
   state.me = clone(FIXTURE_ME);
   state.listings = clone(FIXTURE_LISTINGS);
   state.feeCatalog = clone(FIXTURE_FEE_FEATURES);
+  state.feeTiers = clone(FIXTURE_FEE_TIERS);
   state.connections = clone(FIXTURE_CONNECTIONS);
   enterDash();
 }
@@ -801,6 +860,7 @@ async function loadLive() {
   ]);
   state.listings = l.listings;
   state.feeCatalog = f.features;
+  state.feeTiers = f.tiers || [];
   state.connections = c.connections;
 }
 
@@ -943,7 +1003,7 @@ function openStep(key) {
   if (key === "photos") renderPhotos();
   if (key === "persona") fillPersona();
   if (key === "access") fillAccess();
-  if (key === "fees") renderFees();
+  if (key === "fees") { state.feePending = null; renderFees(); }
   if (key === "checkout") fillCheckout();
   if (key === "lock") fillLock();
   if (key === "calendar") { openCalendar(); return; }
@@ -1146,12 +1206,56 @@ function selectionMap(l) {
   (l.fee_features || []).forEach((s) => { m[s.feature_key] = s; });
   return m;
 }
+/* Fee transparency (Phase 7): the host edits a PENDING setup and
+   sees the resulting single percentage before confirming. Nothing
+   is saved until the save bar's button is pressed. A tier is a
+   shortcut: it prices at the tier's own percentage, and touching
+   an individual feature after picking a tier drops back to the
+   a la carte sum. The a la carte sum can never pass 4%. */
+function feePendingFrom(l) {
+  const sel = selectionMap(l);
+  const enabled = {};
+  state.feeCatalog.forEach((f) => { enabled[f.feature_key] = Boolean(sel[f.feature_key] && sel[f.feature_key].enabled); });
+  return { tierKey: l.fee_tier_key || null, enabled, pct: l.fee_pct_display || 0 };
+}
+function feePendingPct(p) {
+  if (p.tierKey) {
+    const t = state.feeTiers.find((x) => x.tier_key === p.tierKey);
+    return t ? t.per_booking_pct : 0;
+  }
+  let sum = 0;
+  state.feeCatalog.forEach((f) => { if (p.enabled[f.feature_key]) sum += f.per_booking_pct; });
+  return Math.min(4, sum);
+}
+function feePendingDirty(l, p) {
+  if (!p) return false;
+  if ((p.tierKey || null) !== (l.fee_tier_key || null)) return true;
+  if (feePendingPct(p) !== (l.fee_pct_display || 0)) return true;
+  const sel = selectionMap(l);
+  return state.feeCatalog.some((f) => Boolean(sel[f.feature_key] && sel[f.feature_key].enabled) !== Boolean(p.enabled[f.feature_key]));
+}
 function renderFees() {
   const l = currentListing();
-  $("fee-big").textContent = l.fee_pct_display + "%";
-  const sel = selectionMap(l);
+  if (!l) return;
+  if (!state.feePending) state.feePending = feePendingFrom(l);
+  const p = state.feePending;
+  const pct = feePendingPct(p);
+  $("fee-big").textContent = pct + "%";
+  const tier = p.tierKey ? state.feeTiers.find((x) => x.tier_key === p.tierKey) : null;
+  $("fee-big-note").innerHTML = tier
+    ? "The " + esc(tier.label) + " tier, on this listing.<br>You only pay for the features you switch on."
+    : "Your per-booking platform fee for this listing.<br>You only pay for the features you switch on.";
+  $("fee-tiers").innerHTML = state.feeTiers.map((t) => {
+    const on = p.tierKey === t.tier_key;
+    return '<div class="feerow"><span><b>' + esc(t.label) + '</b><span>' + esc(t.description) + "</span></span>" +
+      '<span style="text-align:right"><b>' + esc(t.per_booking_pct) + '%</b><br><button class="btn small' + (on ? "" : " ghost") +
+      '" data-tier="' + esc(t.tier_key) + '">' + (on ? "Selected" : "Choose") + "</button></span></div>";
+  }).join("");
+  document.querySelectorAll("[data-tier]").forEach((el) => {
+    el.addEventListener("click", () => pickTier(el.getAttribute("data-tier")));
+  });
   $("fee-list").innerHTML = state.feeCatalog.map((f) => {
-    const on = Boolean(sel[f.feature_key] && sel[f.feature_key].enabled);
+    const on = Boolean(p.enabled[f.feature_key]);
     return '<div class="feerow"><span><b>' + esc(f.label) + '</b><span>' + esc(f.description) + "</span></span>" +
       '<span style="text-align:right"><b>' + esc(f.per_booking_pct) + '%</b><br><button class="switch' + (on ? " on" : "") +
       '" data-fee="' + esc(f.feature_key) + '" role="switch" aria-checked="' + (on ? "true" : "false") + '" aria-label="Toggle ' + esc(f.label) + '"><span class="knob"></span></button></span></div>';
@@ -1159,39 +1263,213 @@ function renderFees() {
   document.querySelectorAll("[data-fee]").forEach((el) => {
     el.addEventListener("click", () => toggleFee(el.getAttribute("data-fee")));
   });
+  const dirty = feePendingDirty(l, p);
+  $("fee-savebar").style.display = dirty ? "" : "none";
+  if (dirty) {
+    $("fee-save-text").textContent = "Your per-booking fee will be " + pct + "% (currently " + (l.fee_pct_display || 0) + "%). Nothing changes until you save.";
+  }
+  const charityBtn = $("fee-charity");
+  const charityOn = Boolean(l.charity_stay_opt_in);
+  charityBtn.classList.toggle("on", charityOn);
+  charityBtn.setAttribute("aria-checked", charityOn ? "true" : "false");
 }
-async function toggleFee(key) {
+function pickTier(key) {
+  const t = state.feeTiers.find((x) => x.tier_key === key);
+  if (!t) return;
+  const enabled = {};
+  state.feeCatalog.forEach((f) => { enabled[f.feature_key] = t.feature_keys.includes(f.feature_key); });
+  state.feePending = { tierKey: key, enabled, pct: t.per_booking_pct };
+  renderFees();
+}
+function toggleFee(key) {
+  const p = state.feePending || feePendingFrom(currentListing());
+  if (p.tierKey) {
+    const t = state.feeTiers.find((x) => x.tier_key === p.tierKey);
+    const enabled = {};
+    state.feeCatalog.forEach((f) => { enabled[f.feature_key] = t ? t.feature_keys.includes(f.feature_key) : Boolean(p.enabled[f.feature_key]); });
+    p.enabled = enabled;
+    p.tierKey = null;
+  }
+  p.enabled[key] = !p.enabled[key];
+  state.feePending = p;
+  renderFees();
+}
+async function saveFees() {
   const l = currentListing();
-  const sel = selectionMap(l);
-  const catalog = {};
-  state.feeCatalog.forEach((f) => { catalog[f.feature_key] = f; });
-  const next = {};
-  state.feeCatalog.forEach((f) => {
-    const was = Boolean(sel[f.feature_key] && sel[f.feature_key].enabled);
-    const on = f.feature_key === key ? !was : was;
-    next[f.feature_key] = {
+  const p = state.feePending;
+  if (!p) return;
+  const applyLocal = (pct, tierKey) => {
+    const catalog = {};
+    state.feeCatalog.forEach((f) => { catalog[f.feature_key] = f; });
+    l.fee_features = state.feeCatalog.map((f) => ({
       feature_key: f.feature_key,
-      enabled: on,
-      per_booking_pct_snapshot: sel[f.feature_key] ? sel[f.feature_key].per_booking_pct_snapshot : f.per_booking_pct,
-    };
-  });
-  const pct = Object.values(next).reduce((sum, s) => sum + (s.enabled ? s.per_booking_pct_snapshot : 0), 0);
-  if (!state.live) {
-    l.fee_features = Object.values(next);
+      enabled: Boolean(p.enabled[f.feature_key]),
+      per_booking_pct_snapshot: catalog[f.feature_key].per_booking_pct,
+    }));
     l.fee_pct_display = pct;
+    l.fee_tier_key = tierKey;
+  };
+  if (!state.live) {
+    applyLocal(feePendingPct(p), p.tierKey);
+    state.feePending = feePendingFrom(l);
     renderFees();
-    toast("Fee display updated in preview mode.");
+    $("edit-feepct").textContent = l.fee_pct_display + "%";
+    toast("Fee setup saved in preview mode: your per-booking fee is " + l.fee_pct_display + "%.");
     return;
   }
   try {
-    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/fee-features", {
-      method: "PUT",
-      body: JSON.stringify({ selections: Object.values(next).map((s) => ({ feature_key: s.feature_key, enabled: s.enabled })) }),
-    });
+    let res;
+    if (p.tierKey) {
+      res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/fee-tier", {
+        method: "PUT",
+        body: JSON.stringify({ tier_key: p.tierKey }),
+      });
+    } else {
+      res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/fee-features", {
+        method: "PUT",
+        body: JSON.stringify({ selections: state.feeCatalog.map((f) => ({ feature_key: f.feature_key, enabled: Boolean(p.enabled[f.feature_key]) })) }),
+      });
+    }
     l.fee_features = res.selections;
     l.fee_pct_display = res.fee_pct_display;
+    l.fee_tier_key = res.fee_tier_key || null;
+    state.feePending = feePendingFrom(l);
     renderFees();
-    toast("Your per-booking fee is now " + res.fee_pct_display + "%.");
+    $("edit-feepct").textContent = l.fee_pct_display + "%";
+    toast("Fee setup saved: your per-booking fee is now " + res.fee_pct_display + "%.");
+  } catch (e) { toast(e.message); }
+}
+async function toggleCharity() {
+  const l = currentListing();
+  const next = !l.charity_stay_opt_in;
+  if (!state.live) {
+    l.charity_stay_opt_in = next;
+    renderFees();
+    toast(next ? "Charity stays on for this listing (preview mode)." : "Charity stays off for this listing (preview mode).");
+    return;
+  }
+  try {
+    const res = await fn("/api/listings/" + encodeURIComponent(l.id) + "/charity-stay", {
+      method: "PUT",
+      body: JSON.stringify({ enabled: next }),
+    });
+    l.charity_stay_opt_in = res.opted_in;
+    renderFees();
+    toast(res.opted_in ? "Charity stays on for this listing." : "Charity stays off for this listing.");
+  } catch (e) { toast(e.message); }
+}
+
+/* Finance (Phase 7): P&L, rent roll, insights, and the owner
+   report export, all from the function's real records. Preview
+   mode shows a fixture shaped exactly like the live payload. */
+const FIXTURE_FINANCE = {
+  portfolio: { bookings: 6, cancelled_bookings: 1, nights: 21, nightly_cents: 304500, cleaning_cents: 45000, platform_fees_cents: 10485, taste_addons_cents: 15000, gross_cents: 374985, host_net_cents: 304500 },
+  listings: [
+    { listing_id: "fx-l1", title: "Gulf Breeze Cottage", status: "live", fee_pct_display: 3, fee_tier_key: null, bookings: 6, cancelled_bookings: 1, nights: 21, nightly_cents: 304500, cleaning_cents: 45000, platform_fees_cents: 10485, taste_addons_cents: 15000, gross_cents: 374985, host_net_cents: 304500 },
+    { listing_id: "fx-l2", title: "High Desert RV Sites", status: "draft", fee_pct_display: 0, fee_tier_key: null, bookings: 0, cancelled_bookings: 0, nights: 0, nightly_cents: 0, cleaning_cents: 0, platform_fees_cents: 0, taste_addons_cents: 0, gross_cents: 0, host_net_cents: 0 },
+  ],
+  cleans: { payments: 0, paid_cents: 0, platform_fees_cents: 0 },
+  taste_addons: { taste_cents: 0, host_cents: 0, platform_cents: 0 },
+  exit_orders: [],
+  payments_configured: false,
+  basis: "Preview data shaped like the live finance payload. Live figures come from your booking and payment records.",
+};
+const FIXTURE_RENT_ROLL = {
+  rent_roll: [
+    { booking_id: "fx-bk-mid", listing_id: "fx-l1", listing_title: "Gulf Breeze Cottage", check_in: "2027-02-01", check_out: "2027-03-15", nights: 42, nightly_total_cents: 609000, monthly_equivalent_cents: 435000, status: "confirmed" },
+  ],
+  totals: { midterm_bookings: 1, monthly_equivalent_cents: 435000 },
+  basis: "Monthly equivalent is the stay's nightly total divided by its nights, times 30.",
+};
+const FIXTURE_INSIGHTS = {
+  listings: [
+    { listing_id: "fx-l1", title: "Gulf Breeze Cottage", bookings: 6, nights: 21, gross_cents: 374985, avg_nightly_cents: 14500 },
+    { listing_id: "fx-l2", title: "High Desert RV Sites", bookings: 0, nights: 0, gross_cents: 0, avg_nightly_cents: null },
+  ],
+  aggregates: { basis: "platform_internal", population_listings: 0, total_bookings: 0, avg_nightly_cents: null, note: "No other live listings on the platform yet, so there is no aggregate to compare against. No external market data is used." },
+};
+function fmtMoney(cents) {
+  if (cents === null || cents === undefined) return "n/a";
+  return "$" + (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function finRow(label, value) {
+  return '<div class="feerow"><span><b>' + esc(label) + '</b></span><span style="text-align:right"><b>' + esc(value) + "</b></span></div>";
+}
+async function renderFinance() {
+  let fin = FIXTURE_FINANCE, roll = FIXTURE_RENT_ROLL, ins = FIXTURE_INSIGHTS;
+  if (state.live) {
+    try {
+      const [f, r, i] = await Promise.all([
+        fn("/api/hosts/finance"),
+        fn("/api/hosts/finance/rent-roll"),
+        fn("/api/hosts/insights"),
+      ]);
+      fin = f; roll = r; ins = i;
+    } catch (e) { toast(e.message); return; }
+  }
+  const p = fin.portfolio;
+  $("fin-portfolio").innerHTML =
+    finRow("Bookings", String(p.bookings)) +
+    finRow("Nights booked", String(p.nights)) +
+    finRow("Nightly revenue", fmtMoney(p.nightly_cents)) +
+    finRow("Cleaning", fmtMoney(p.cleaning_cents)) +
+    finRow("Platform fees paid", fmtMoney(p.platform_fees_cents)) +
+    finRow("Taste add-ons booked", fmtMoney(p.taste_addons_cents)) +
+    finRow("Gross", fmtMoney(p.gross_cents)) +
+    finRow("Your nightly share", fmtMoney(p.host_net_cents)) +
+    (p.cancelled_bookings ? finRow("Cancelled bookings (excluded)", String(p.cancelled_bookings)) : "") +
+    (fin.exit_orders && fin.exit_orders.length
+      ? fin.exit_orders.map((o) => finRow("Exit Strategy (" + esc(o.payment_model) + ")", fmtMoney(o.collected_cents) + " of " + fmtMoney(o.full_fee_cents))).join("")
+      : "");
+  $("fin-listings").innerHTML = fin.listings.length ? fin.listings.map((l) =>
+    '<div style="margin-bottom:12px"><b>' + esc(l.title) + '</b> <span class="small muted">(' + esc(l.status) + ", fee " + esc(l.fee_pct_display) + "%" + (l.fee_tier_key ? ", " + esc(l.fee_tier_key) + " tier" : "") + ")</span>" +
+    finRow("Bookings", String(l.bookings)) +
+    finRow("Gross", fmtMoney(l.gross_cents)) +
+    finRow("Platform fees", fmtMoney(l.platform_fees_cents)) +
+    "</div>"
+  ).join("") : '<p class="muted small" style="margin:0">No listings yet.</p>';
+  $("fin-rentroll").innerHTML = roll.rent_roll.length ? roll.rent_roll.map((r) =>
+    '<div style="margin-bottom:12px"><b>' + esc(r.listing_title) + '</b> <span class="small muted">' + esc(r.check_in) + " to " + esc(r.check_out) + ", " + esc(r.nights) + " nights</span>" +
+    finRow("Monthly equivalent", fmtMoney(r.monthly_equivalent_cents)) +
+    "</div>"
+  ).join("") + '<p class="small muted" style="margin:8px 0 0">' + esc(roll.basis) + "</p>"
+    : '<p class="muted small" style="margin:0">No mid-term stays yet. Stays over three weeks land here.</p>';
+  const agg = ins.aggregates || {};
+  $("fin-insights").innerHTML =
+    ins.listings.map((l) => finRow(esc(l.title), l.bookings + " bookings, avg nightly " + fmtMoney(l.avg_nightly_cents))).join("") +
+    '<p class="small muted" style="margin:10px 0 0">Platform comparison: ' +
+    (agg.population_listings > 0
+      ? esc(agg.population_listings) + " other live listings, average nightly " + fmtMoney(agg.avg_nightly_cents) + "."
+      : "no other live listings yet.") +
+    " " + esc(agg.note || "") + "</p>";
+  $("fin-basis").textContent = fin.basis + (fin.payments_configured ? "" : " Payments are not connected yet, so amounts are records of what is owed, not settled payouts.");
+}
+function financeCsvFromFixture() {
+  const head = "booking_id,listing_id,listing_title,check_in,check_out,nights,status,nightly_cents,cleaning_cents,platform_fee_cents,total_cents";
+  const rows = [head, "fx-bk-1,fx-l1,Gulf Breeze Cottage,2027-01-08,2027-01-11,3,confirmed,43500,7500,1530,52530"];
+  return rows.join("\n") + "\n";
+}
+async function exportFinance() {
+  if (!state.live) {
+    const blob = new Blob([financeCsvFromFixture()], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "suiter-finance-export.csv";
+    a.click();
+    toast("Preview export downloaded.");
+    return;
+  }
+  try {
+    const r = await fetch(DEPLOY.supabaseUrl + "/functions/v1/suiter-stays/api/hosts/finance/export", {
+      headers: { apikey: DEPLOY["supabase" + "AnonKey"], Authorization: "Bearer " + state.token },
+    });
+    if (!r.ok) throw new Error("Export failed");
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "suiter-finance-export.csv";
+    a.click();
+    toast("Owner report downloaded.");
   } catch (e) { toast(e.message); }
 }
 
@@ -1633,7 +1911,11 @@ async function loadTasteBrowse() {
 }
 
   $("dash-calendars").addEventListener("click", () => openIcal(null));
+  $("dash-finance").addEventListener("click", () => { show("scr-finance"); renderFinance(); });
   $("dash-tastes").addEventListener("click", () => openTastes());
+  $("fee-save").addEventListener("click", () => saveFees());
+  $("fee-charity").addEventListener("click", () => toggleCharity());
+  $("fin-export").addEventListener("click", () => exportFinance());
   $("logout").addEventListener("click", () => {
     state.token = null;
     state.me = null;
@@ -1688,6 +1970,7 @@ async function loadTasteBrowse() {
   state.me = clone(FIXTURE_ME);
   state.listings = clone(FIXTURE_LISTINGS);
   state.feeCatalog = clone(FIXTURE_FEE_FEATURES);
+  state.feeTiers = clone(FIXTURE_FEE_TIERS);
   state.connections = clone(FIXTURE_CONNECTIONS);
   enterDash();
   openEditor(state.listings[0].id);
