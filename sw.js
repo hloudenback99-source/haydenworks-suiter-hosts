@@ -1,4 +1,4 @@
-const CACHE='suiter-hosts-v0.1.3';
+const CACHE='suiter-hosts-v0.1.4';
 const SHELL=['./','./index.html','./manifest.webmanifest','./suiter-mark.svg','./icon-192.png','./icon-512.png'];
 const SHELL_PATHS=new Set(SHELL.map(u=>new URL(u, self.location.href).pathname));
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});

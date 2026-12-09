@@ -587,8 +587,8 @@
    Fixture mode: with no deploy config, the shell runs on built-in
    fixture data shaped exactly like the function responses, so the
    whole flow can be reviewed offline. */
-const DEPLOY = { supabaseUrl: "https://fafowzslfscgtahqokpu.supabase.co", supabaseAnonKey: "sb_publishable_PNEFTDNzwf0b5Waecour_w_GMhFV12t" };
-const PROJECT_URL = "https://fafowzslfscgtahqokpu.supabase.co";
+const DEPLOY = { supabaseUrl: "https://cepslyfnpoahulkqprqo.supabase.co", supabaseAnonKey: "sb_publishable_p5g2nOGkA2IAKr14JfY9IQ_OYY9-A7j" };
+const PROJECT_URL = "https://cepslyfnpoahulkqprqo.supabase.co";
 
 const ROLES = [
   { key: "guest", glyph: "&#127968;", title: "Guest", blurb: "Book stays and experiences" },
@@ -859,7 +859,10 @@ async function doLogin() {
     state.token = s.access_token;
     await loadLive();
     enterDash();
-  } catch (e) { toast(e.message); }
+  } catch (e) {
+    if (String(e.message).includes("account_not_bootstrapped")) { toast("Your account setup is not finished yet. Open Feeds to finish setting up your account, then come back here."); return; }
+    toast(e.message);
+  }
 }
 async function loadLive() {
   state.me = await fn("/api/me");
