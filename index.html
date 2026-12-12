@@ -472,8 +472,9 @@
         <button class="tgl" id="t-rebook" aria-label="Toggle rebooking guarantee"><i></i></button>
       </div>
       <label class="f" for="lk-threshold">Guest verification threshold (percent)</label>
-      <input class="f" id="lk-threshold" type="number" min="0" max="100" placeholder="Leave blank for your account default">
-      <p class="small muted" style="margin:6px 0 0">Guests and cleaners must reach this verification score to book or clean here. Hard fails are never waived, whatever this says.</p>
+      <input class="f" id="lk-threshold" type="number" min="0" max="100" placeholder="Leave blank for the platform default">
+      <p class="small" id="lk-threshold-state" style="margin:6px 0 0">Default: verified guests only. Set a threshold to change who can book.</p>
+      <p class="small muted" style="margin:6px 0 0">Guests must reach this verification score to book here. Hard fails are never waived, whatever this says.</p>
       <label class="f" for="lk-cancel">Cancellation policy strength</label>
       <select class="f" id="lk-cancel">
         <option value="loose">Loose (the platform base)</option>
@@ -771,6 +772,76 @@ function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
+/* In-flight guard for primary actions. The first click disables the
+   button and shows a busy label until the action settles, so a slow
+   response cannot look like a dead click or submit the same action
+   twice. Buttons with element children are disabled without changing
+   their markup. */
+function guard(btn, fn) {
+  if (!btn || btn.disabled) return;
+  const plainText = btn.children.length === 0;
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
+  if (plainText) btn.textContent = "One moment...";
+  const done = () => {
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    if (plainText) btn.textContent = label;
+  };
+  let result;
+  try { result = fn(); } catch (e) { done(); throw e; }
+  if (result && typeof result.then === "function") result.then(done, done);
+  else done();
+}
+function guarded(fn) {
+  return function (event) { guard(event && event.currentTarget, fn); };
+}
+const HOSTS_SESSION_KEY = "suiter_hosts_session";
+function saveHostsSession(session) {
+  if (!state.live || !session || !session.access_token) return;
+  try {
+    localStorage.setItem(HOSTS_SESSION_KEY, JSON.stringify({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token || null,
+    }));
+  } catch (e) { /* storage can be unavailable; the in-memory session still works */ }
+}
+function savedHostsSession() {
+  try {
+    const raw = localStorage.getItem(HOSTS_SESSION_KEY);
+    const saved = raw ? JSON.parse(raw) : null;
+    return saved && saved.access_token ? saved : null;
+  } catch (e) { return null; }
+}
+function clearHostsSession() {
+  try { localStorage.removeItem(HOSTS_SESSION_KEY); } catch (e) { /* nothing to clear */ }
+}
+async function restoreHostsSession() {
+  if (!state.live) return false;
+  const saved = savedHostsSession();
+  if (!saved) return false;
+  state.token = saved.access_token;
+  try {
+    await loadLive();
+    return true;
+  } catch (e) {
+    if (saved.refresh_token) {
+      try {
+        const refreshed = await authPost("/token?grant_type=refresh_token", { refresh_token: saved.refresh_token });
+        saveHostsSession(refreshed);
+        state.token = refreshed.access_token;
+        await loadLive();
+        return true;
+      } catch (refreshError) { /* fall through to a clean signed-out state */ }
+    }
+  }
+  state.token = null;
+  state.me = null;
+  state.listings = [];
+  clearHostsSession();
+  return false;
+}
 function currentListing() { return state.listings.find((l) => l.id === state.editId) || null; }
 function dollars(cents) { return cents == null ? "" : String(Math.round(cents / 100)); }
 function dateStr(d) { return d.toISOString().slice(0, 10); }
@@ -843,6 +914,7 @@ async function doSignup() {
   try {
     const s = await authPost("/signup", { email, password: pass, data: { display_name: name } });
     state.token = s.access_token;
+    saveHostsSession(s);
     if (!state.token) { toast("Check your inbox to confirm your email, then log in."); show("scr-login"); return; }
     await fn("/api/bootstrap", { method: "POST", body: JSON.stringify({ role: state.role, display_name: name, created_via_surface: "hosts" }) });
     await loadLive();
@@ -857,6 +929,7 @@ async function doLogin() {
   try {
     const s = await authPost("/token?grant_type=password", { email, password: pass });
     state.token = s.access_token;
+    saveHostsSession(s);
     await loadLive();
     enterDash();
   } catch (e) {
@@ -909,7 +982,7 @@ function enterDash() {
       '<p class="muted small" style="margin:0 0 12px">Your account does not hold the host role yet. Add it to this same account, no second login, and your listings live here.</p>' +
       '<button class="btn secondary" id="add-host-role">Add the host role</button></div>';
   const addBtn = $("add-host-role");
-  if (addBtn) addBtn.addEventListener("click", addHostRole);
+  if (addBtn) addBtn.addEventListener("click", guarded(addHostRole));
   $("dash-listings").innerHTML = state.listings.length
     ? state.listings.map((l) =>
       '<button class="listingcard" data-listing="' + esc(l.id) + '">' +
@@ -1106,7 +1179,7 @@ function saveBasics() {
     const v = $(id).value.trim();
     return v === "" ? null : Math.round(Number(v) * 100);
   };
-  saveListingFields({
+  return saveListingFields({
     title: $("b-title").value.trim() || "Untitled listing",
     type: state.draftType,
     address: { line1: $("b-line1").value.trim(), city: $("b-city").value.trim() },
@@ -1194,7 +1267,7 @@ function setToggle(id, on) {
 function toggleOn(id) { return $(id).classList.contains("on"); }
 function savePersona() {
   const personas = Array.from(document.querySelectorAll("[data-persona].on")).map((el) => el.getAttribute("data-persona"));
-  saveListingFields({
+  return saveListingFields({
     personas,
     event_eligible: toggleOn("t-events"),
     rv_flag: toggleOn("t-rv"),
@@ -1210,7 +1283,7 @@ function fillAccess() {
 }
 function saveAccess() {
   const features = Array.from(document.querySelectorAll("[data-access]:checked")).map((el) => el.getAttribute("data-access"));
-  saveListingFields({ accessibility_features: features });
+  return saveListingFields({ accessibility_features: features });
 }
 
 /* Editor: fee features */
@@ -1548,11 +1621,21 @@ function fillLock() {
   });
   setToggle("t-rebook", Boolean(l.rebooking_guarantee));
   $("lk-threshold").value = l.guest_threshold_pct ?? "";
+  updateThresholdState();
   $("lk-cancel").value = (l.cancellation_policy && l.cancellation_policy.strength) || "loose";
+}
+function updateThresholdState() {
+  const input = $("lk-threshold");
+  const note = $("lk-threshold-state");
+  if (!input || !note) return;
+  const value = input.value.trim();
+  note.textContent = value === ""
+    ? "Default: verified guests only. Set a threshold to change who can book."
+    : "Threshold set to " + value + "%. Set it to 0 to allow unverified guests, or clear it to return to the platform default.";
 }
 function saveLock() {
   const t = $("lk-threshold").value.trim();
-  saveListingFields({
+  return saveListingFields({
     lock_type: state.draftLock,
     rebooking_guarantee: toggleOn("t-rebook"),
     guest_threshold_pct: t === "" ? null : Number(t),
@@ -1815,7 +1898,11 @@ function buildBackdrop() {
 /* Wiring */
 function wire() {
   document.querySelectorAll("[data-back]").forEach((el) => {
-    el.addEventListener("click", () => show(el.getAttribute("data-back")));
+    el.addEventListener("click", () => {
+      const target = el.getAttribute("data-back");
+      if (target === "scr-dash" && state.me) enterDash();
+      else show(target);
+    });
   });
   $("landing-host").addEventListener("click", () => {
     state.role = "host";
@@ -1825,9 +1912,9 @@ function wire() {
   $("landing-login").addEventListener("click", () => show("scr-login"));
   $("landing-roles").addEventListener("click", () => show("scr-role"));
   $("goto-login").addEventListener("click", () => show("scr-login"));
-  $("su-go").addEventListener("click", doSignup);
-  $("li-go").addEventListener("click", doLogin);
-  $("new-listing").addEventListener("click", newListing);
+  $("su-go").addEventListener("click", guarded(doSignup));
+  $("li-go").addEventListener("click", guarded(doLogin));
+  $("new-listing").addEventListener("click", guarded(newListing));
 /* ---------------- Tastes (Phase 6) ---------------- */
 const TASTE_MONEY = (c) => "$" + (Number(c) / 100).toFixed(2).replace(/\.00$/, "");
 async function openTastes() {
@@ -1991,25 +2078,28 @@ async function submitHostReview(bookingId) {
   $("fee-charity").addEventListener("click", () => toggleCharity());
   $("fin-export").addEventListener("click", () => exportFinance());
   $("logout").addEventListener("click", () => {
+    clearHostsSession();
     state.token = null;
     state.me = null;
+    state.listings = [];
     show("scr-landing");
   });
-  $("edit-publish").addEventListener("click", publishListing);
-  $("edit-unpublish").addEventListener("click", unpublishListing);
+  $("edit-publish").addEventListener("click", guarded(publishListing));
+  $("edit-unpublish").addEventListener("click", guarded(unpublishListing));
   document.querySelectorAll("#b-type .selchip").forEach((c) => {
     c.addEventListener("click", () => {
       state.draftType = c.getAttribute("data-type");
       document.querySelectorAll("#b-type .selchip").forEach((x) => x.classList.toggle("on", x === c));
     });
   });
-  $("b-save").addEventListener("click", saveBasics);
-  $("p-add").addEventListener("click", addPhoto);
-  $("persona-save").addEventListener("click", savePersona);
-  $("access-save").addEventListener("click", saveAccess);
+  $("b-save").addEventListener("click", guarded(saveBasics));
+  $("p-add").addEventListener("click", guarded(addPhoto));
+  $("persona-save").addEventListener("click", guarded(savePersona));
+  $("access-save").addEventListener("click", guarded(saveAccess));
   $("co-add").addEventListener("click", addCheckoutItem);
-  $("co-save").addEventListener("click", saveCheckout);
-  $("lk-save").addEventListener("click", saveLock);
+  $("co-save").addEventListener("click", guarded(saveCheckout));
+  $("lk-save").addEventListener("click", guarded(saveLock));
+  $("lk-threshold").addEventListener("input", updateThresholdState);
   ["t-events", "t-rv", "t-rebook"].forEach((id) => {
     $(id).addEventListener("click", () => setToggle(id, !toggleOn(id)));
   });
@@ -2058,6 +2148,7 @@ async function submitHostReview(bookingId) {
   state.me = null;
   state.listings = [];
   show("scr-landing");
+  restoreHostsSession().then((restored) => { if (restored) enterDash(); });
 })();
 </script>
 </body>
