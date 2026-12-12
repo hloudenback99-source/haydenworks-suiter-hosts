@@ -1062,7 +1062,21 @@ function openEditor(id) {
   $("edit-feepct").textContent = l.fee_pct_display + "%";
   $("edit-publish").style.display = l.status === "live" ? "none" : "block";
   $("edit-unpublish").style.display = l.status === "live" ? "block" : "none";
-  const tw = l.taste_widgets || [];
+  renderEditTastes(l);
+  $("edit-menu").innerHTML = EDIT_STEPS.map((s) =>
+    '<button class="menuitem" data-step="' + s.key + '"><span style="font-size:22px">' + s.glyph + '</span><span><b>' + s.title + "</b><span>" + s.blurb + '</span></span><span class="chev">&#8250;</span></button>'
+  ).join("");
+  document.querySelectorAll("[data-step]").forEach((el) => {
+    el.addEventListener("click", () => openStep(el.getAttribute("data-step")));
+  });
+  show("scr-edit");
+}
+/* The listing's Taste funnel section. Rendered from the listing
+   object, and re-rendered after a pairing action refreshes that
+   object (full polish pass), so an approval shows here without
+   a reload. */
+function renderEditTastes(l) {
+  const tw = (l && l.taste_widgets) || [];
   $("edit-tastes").innerHTML =
     '<div class="card"><h3 style="margin:0 0 6px">Tastes in this listing\'s funnel</h3>' +
     (tw.length
@@ -1074,13 +1088,19 @@ function openEditor(id) {
         '<p class="muted small" style="margin:8px 0 0">Approved for this listing, so guests can add these to a booking. Paid at the till: booked ahead, at check-in; decided mid-stay, at checkout.</p>'
       : '<p class="muted small" style="margin:0">No Tastes approved for this listing yet. When you and a Taste both approve a pairing for this listing, they appear here as a funnel widget, ready for guests to book.</p>') +
     "</div>";
-  $("edit-menu").innerHTML = EDIT_STEPS.map((s) =>
-    '<button class="menuitem" data-step="' + s.key + '"><span style="font-size:22px">' + s.glyph + '</span><span><b>' + s.title + "</b><span>" + s.blurb + '</span></span><span class="chev">&#8250;</span></button>'
-  ).join("");
-  document.querySelectorAll("[data-step]").forEach((el) => {
-    el.addEventListener("click", () => openStep(el.getAttribute("data-step")));
-  });
-  show("scr-edit");
+}
+/* After a pairing action, pull the listing fresh and splice it
+   into state, then repaint the funnel section when that listing
+   is the one open in the editor. */
+async function refreshListingFunnel(listingId) {
+  if (!state.live || !listingId) return;
+  try {
+    const r = await fn("/api/listings/" + encodeURIComponent(listingId));
+    const fresh = r.listing || r;
+    const ix = state.listings.findIndex((x) => x.id === listingId);
+    if (ix >= 0 && fresh && fresh.id) state.listings[ix] = fresh;
+    if (state.editId === listingId && $("edit-tastes")) renderEditTastes(currentListing());
+  } catch (e) { /* the funnel refreshes on the next editor open */ }
 }
 function openStep(key) {
   const step = EDIT_STEPS.find((s) => s.key === key);
@@ -1958,20 +1978,26 @@ async function loadTasteInbox() {
     const relId = el.getAttribute("data-rel");
     const act = el.getAttribute("data-hact");
     try {
+      let res = null;
       if (act === "request") {
         const note = ($("th-terms-" + relId) || {}).value || "";
-        await fn("/api/tastes/relationships/" + relId + "/request", { method: "POST", body: JSON.stringify({ terms: note ? { note } : {} }) });
+        res = await fn("/api/tastes/relationships/" + relId + "/request", { method: "POST", body: JSON.stringify({ terms: note ? { note } : {} }) });
         toast("Request sent. The Taste can bid now.");
       } else if (act === "negotiate") {
         const amt = Number(($("th-amt-" + relId) || {}).value);
         if (!(amt > 0)) { toast("Put a counter price in first."); return; }
-        await fn("/api/tastes/relationships/" + relId + "/negotiate", { method: "POST", body: JSON.stringify({ amount_cents: Math.round(amt * 100) }) });
+        res = await fn("/api/tastes/relationships/" + relId + "/negotiate", { method: "POST", body: JSON.stringify({ amount_cents: Math.round(amt * 100) }) });
         toast("Counter sent.");
       } else {
-        await fn("/api/tastes/relationships/" + relId + "/" + act, { method: "POST", body: JSON.stringify({}) });
+        res = await fn("/api/tastes/relationships/" + relId + "/" + act, { method: "POST", body: JSON.stringify({}) });
         toast(act === "approve" ? "Approved on your side." : act === "end" ? "Pairing ended." : "Declined.");
       }
       loadTasteInbox();
+      /* Pairing changes reshape the listing's funnel (item 13):
+         refresh it from the server's own response. */
+      if (res && res.relationship && res.relationship.listing_id && (act === "approve" || act === "end")) {
+        refreshListingFunnel(res.relationship.listing_id);
+      }
     } catch (e) { toast(e.message); }
   }));
 }
@@ -2024,6 +2050,33 @@ const REVIEW_QS_GUEST = [
 const FX_HOST_BOOKINGS = [
   { id: "fx-b1", status: "completed", check_in: "2026-11-28", check_out: "2026-12-01", nights: 3, listing: { title: "Gulf Breeze Cottage" } },
 ];
+/* Submitted reviews (full polish pass): a booking the host has
+   already reviewed renders its review read-only with its state,
+   never a fresh blank form. Live, the state comes from
+   /api/reviews/mine per booking; in preview, from this map. */
+const fxHostReviews = {};
+async function hostReviewFor(bookingId) {
+  if (!state.live) return fxHostReviews[bookingId] || null;
+  try {
+    const r = await fn("/api/reviews/mine?booking_id=" + encodeURIComponent(bookingId));
+    return r.mine || null;
+  } catch (e) { return null; }
+}
+function hostReviewDoneHtml(b, mine) {
+  const title = (b.listing && b.listing.title) || "Your listing";
+  const taps = REVIEW_QS_GUEST
+    .filter((q) => mine.taps && mine.taps[q.ref] !== undefined && mine.taps[q.ref] !== null)
+    .map((q) => esc(q.taps[mine.taps[q.ref]]))
+    .join(" · ");
+  return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px;font-size:16px">' + esc(title) + "</h3>" +
+    '<p class="muted small" style="margin:0 0 10px">' + esc(b.check_in) + " to " + esc(b.check_out) + " · " + b.nights + " nights</p>" +
+    '<p style="margin:0 0 6px"><b>&#11088; ' + esc(mine.rating) + '</b> <span class="pill ' + (mine.state === "published" ? "passed" : "pending") + '">' + (mine.state === "published" ? "Published" : "Saved") + "</span></p>" +
+    (mine.body ? '<p class="small" style="margin:0 0 6px">' + esc(mine.body) + "</p>" : "") +
+    (taps ? '<p class="muted small" style="margin:0 0 6px">' + taps + "</p>" : "") +
+    '<p class="muted small" style="margin:0">' + (mine.state === "published"
+      ? "Your review is published."
+      : "Review saved. It publishes when your guest's review is in, or when the window closes.") + "</p></div>";
+}
 async function renderHostReviews() {
   const box = $("reviews-list");
   box.innerHTML = '<div class="empty">Loading completed stays</div>';
@@ -2039,7 +2092,10 @@ async function renderHostReviews() {
       box.innerHTML = '<div class="empty">No completed stays yet. When a stay completes, you can review the guest here.</div>';
       return;
     }
-    box.innerHTML = bookings.map((b) => {
+    const mines = await Promise.all(bookings.map((b) => hostReviewFor(b.id)));
+    box.innerHTML = bookings.map((b, i) => {
+      const mine = mines[i];
+      if (mine) return hostReviewDoneHtml(b, mine);
       const title = (b.listing && b.listing.title) || "Your listing";
       return '<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px;font-size:16px">' + esc(title) + "</h3>" +
         '<p class="muted small" style="margin:0 0 10px">' + esc(b.check_in) + " to " + esc(b.check_out) + " · " + b.nights + " nights</p>" +
@@ -2066,6 +2122,7 @@ async function submitHostReview(bookingId) {
       const r = await fn("/api/reviews", { method: "POST", body: JSON.stringify(payload) });
       toast(r.state === "published" ? "Review published. Thank you." : "Review saved. It publishes when your guest's review is in, or when the window closes.");
     } else {
+      fxHostReviews[bookingId] = { rating: payload.rating, body: payload.body, taps: payload.taps, state: "submitted" };
       toast("Review saved. It publishes when your guest's review is in, or when the window closes.");
     }
     renderHostReviews();
