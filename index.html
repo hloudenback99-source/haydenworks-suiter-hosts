@@ -11,69 +11,153 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<script>/* Wave 4 theme boot: resolve Auto / Light / Dark before first paint. */(function(){try{var c=localStorage.getItem("suiter_theme")||"auto";var d=c==="dark"||(c!=="light"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.setAttribute("data-theme","dark");document.documentElement.setAttribute("data-theme-choice",c);}catch(e){}})();</script>
 <style>
+  /* GUI Waves (2026-12-12): ONE canonical token set for all five
+     shells. This block is byte-identical in Feeds, Hosts, Stays,
+     Cleans, and Studio; TOKENS.md in the build folder is the
+     reference. Light values are the brand palette and the values
+     the shells already rendered with; nothing here redesigns. */
   :root{
     --coral:#F04452; --ink:#202B2D; --porcelain:#F7F6F1; --mint:#63D2B6;
-    --sea:#DDF3EC; --sand:#D7C5A8; --card:#ffffff;
-    --muted:rgba(32,43,45,.62); --line:rgba(32,43,45,.10);
-    --shadow:0 12px 32px rgba(32,43,45,.10);
-    --radius:22px;
+    --sea:#DDF3EC; --sand:#D7C5A8; --card:#ffffff; --logo-red:#FF0000;
+    --on-accent:#ffffff; --on-light:#202B2D;
+    --mint-deep:#2E7D6B; --gold:#F7C873;
+    --warn-bg:#fdf1e3; --danger-bg:#fde3e5; --idle-bg:#eee9df;
+    --warn-ink:#9a6a1f; --alert-ink:#9a3b12;
+    --track:#ddd6c4; --sand-soft:#f1e7d0; --sand-pale:#ecd9bd; --sand-line:#e8dcc0;
+    --ink-rgb:32,43,45; --porcelain-rgb:247,246,241; --coral-rgb:240,68,82; --card-rgb:255,255,255; --mint-deep-rgb:46,125,107;
+    --muted:rgba(var(--ink-rgb),.62); --line:rgba(var(--ink-rgb),.10);
+    --scrim:rgba(var(--ink-rgb),.42);
+    --media-chip:rgba(32,43,45,.72); --media-chip-strong:rgba(32,43,45,.78);
+    --media-text-shadow:var(--media-text-shadow); --media-text-shadow-soft:0 1px 4px rgba(0,0,0,.3);
+    --shadow:0 12px 32px rgba(var(--ink-rgb),.10);
+    --shadow-lg:0 24px 48px rgba(var(--ink-rgb),.16);
+    --btn-shadow:0 8px 20px rgba(var(--coral-rgb),.28);
+    --float-bg:rgba(var(--card-rgb),.96); --head-bg:rgba(var(--porcelain-rgb),.94);
+    --badge-bg:rgba(255,255,255,.92); --badge-ink:#202B2D;
+    --font-display:Montserrat,Inter,ui-sans-serif,sans-serif;
+    --font-body:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:22px; --sp-7:28px; --sp-8:40px;
+    --radius:22px; --radius-lg:18px; --radius-md:16px; --radius-sm:14px; --radius-xs:12px; --radius-pill:999px;
+    --dur-fast:150ms; --dur:240ms; --dur-slow:280ms;
+    --focus-color:var(--coral); --focus-width:2px; --focus-offset:2px;
+    --vibe-sweet-summer-from:#F7B733; --vibe-sweet-summer-to:#F04452;
+    --vibe-cozy-cabins-from:#D7C5A8; --vibe-cozy-cabins-to:#8A6B48;
+    --vibe-campers-corner-from:#63D2B6; --vibe-campers-corner-to:#2E7D6B;
+    --vibe-outdoor-living-from:#4C956C; --vibe-outdoor-living-to:#2F5233;
+    --vibe-luxury-living-from:#202B2D; --vibe-luxury-living-to:#B08D57;
+    --vibe-rural-nooks-from:#D7C5A8; --vibe-rural-nooks-to:#A9714B;
+    --vibe-beach-getaway-from:#3EC1D3; --vibe-beach-getaway-to:#0285A9;
+    --vibe-family-adventure-from:#FF8C42; --vibe-family-adventure-to:#F04452;
+    --vibe-curious-cleans-from:#63D2B6; --vibe-curious-cleans-to:#0285A9;
+    --vibe-cleaners-corner-from:#4C956C; --vibe-cleaners-corner-to:#63D2B6;
+    --vibe-thrill-seeker-from:#F04452; --vibe-thrill-seeker-to:#7A1F3D;
+    --vibe-get-lost-from:#2F5233; --vibe-get-lost-to:#202B2D;
+    --vibe-taste-adventure-from:#F5A623; --vibe-taste-adventure-to:#F04452;
+    --vibe-taste-flavor-from:#E4572E; --vibe-taste-flavor-to:#A9714B;
+    --vibe-taste-curious-from:#D7C5A8; --vibe-taste-curious-to:#E8833A;
+    --vibe-taste-self-care-from:#E8A87C; --vibe-taste-self-care-to:#C97B4A;
+    --vibe-taste-relaxation-from:#D7C5A8; --vibe-taste-relaxation-to:#B08D57;
+    --vibe-taste-thrills-from:#F7B733; --vibe-taste-thrills-to:#D7263D;
   }
+  /* Wave 4 dark theme: the same tokens remapped from the brand
+     palette. Deep Ink family surfaces, Porcelain text, Signal
+     Coral unchanged as the accent; Reset Mint is unchanged (it
+     passes on both), Sea Glass deepens so Porcelain text stays
+     readable on it. Applied when the resolved theme is dark:
+     the system preference in Auto, or Dark chosen in the theme
+     control each shell carries. */
+  :root[data-theme="dark"]{
+    --porcelain:#1B2426; --card:#263236; --ink:#F7F6F1;
+    --sea:#22423A; --sand:#6E5F45;
+    --warn-bg:#3A2E1E; --danger-bg:#402227; --idle-bg:#2E3436;
+    --warn-ink:#E0B56A; --alert-ink:#F0937C;
+    --track:#3A4447; --sand-soft:#38332A; --sand-pale:#4A4132; --sand-line:#3E382C;
+    --ink-rgb:247,246,241; --porcelain-rgb:27,36,38; --card-rgb:38,50,54;
+    --scrim:rgba(0,0,0,.55);
+    --shadow:0 12px 32px rgba(0,0,0,.45);
+    --shadow-lg:0 24px 48px rgba(0,0,0,.55);
+  }
+  /* Wave 2: one visible focus ring for keyboard users on every
+     interactive element, from the token set. :focus-visible
+     matches keyboard-style focus only, so mouse and touch
+     appearance is unchanged. */
+  :focus-visible{outline:var(--focus-width) solid var(--focus-color);outline-offset:var(--focus-offset)}
+  /* Wave 3: the pinned subject bar (the main object never
+     leaves) and the level-2 sheet (disclosure containment: a
+     panel over its parent screen, closed back to the parent in
+     place). */
+  .subjectbar{position:sticky;top:8px;z-index:6;display:flex;gap:10px;align-items:center;background:var(--head-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius-pill);padding:8px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .subjectbar b{font-family:var(--font-display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subjectbar .meta{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subjectbar .pill{margin-left:auto;flex:0 0 auto}
+  .sheetwrap{position:fixed;inset:0;z-index:70;display:none}
+  .sheetwrap.open{display:block}
+  .sheetbg{position:absolute;inset:0;background:var(--scrim);border:none;padding:0;width:100%;cursor:pointer}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-height:88dvh;overflow-y:auto;background:var(--porcelain);border-radius:24px 24px 0 0;padding:18px 20px 30px;box-shadow:var(--shadow-lg)}
+  .sheet .wrap{max-width:430px;margin:0 auto}
+  /* Wave 4: the theme control (Auto / Light / Dark), one per
+     shell in its profile or menu area. */
+  .themerow{display:flex;gap:8px;align-items:center}
+  .themerow .lbl{flex:1;font-size:13px;font-weight:600}
+  .themebtn{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);padding:7px 12px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+  .themebtn.on{background:var(--coral);border-color:var(--coral);color:var(--on-accent)}
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-family:var(--font-body);
     background:var(--porcelain); color:var(--ink);
     min-height:100dvh;
   }
-  h1,h2,h3,.display{font-family:Montserrat,Inter,ui-sans-serif,sans-serif;font-weight:600;letter-spacing:.01em}
+  h1,h2,h3,.display{font-family:var(--font-display);font-weight:600;letter-spacing:.01em}
   button{font:inherit;cursor:pointer}
   input,select,textarea{font:inherit}
-  .screen{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 40px}
+  .screen{display:none;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-7) var(--sp-5) var(--sp-8)}
   .screen.active{display:flex}
   .wrap{width:100%;max-width:430px;margin:0 auto}
   .topbar{width:100%;max-width:430px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
-  .backbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;width:40px;height:40px;font-size:18px;line-height:1;color:var(--ink)}
+  .backbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);width:40px;height:40px;font-size:18px;line-height:1;color:var(--ink)}
   .logo{display:flex;align-items:center;gap:10px}
-  .logo .word{font-family:Montserrat,sans-serif;font-weight:700;font-size:20px}
+  .logo .word{font-family:var(--font-display);font-weight:700;font-size:20px}
   .logo .word em{font-style:normal;color:var(--coral)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--sp-6)}
   .center{text-align:center}
   .muted{color:var(--muted)}
   .small{font-size:13px}
-  .btn{display:block;width:100%;border:none;border-radius:999px;padding:15px 20px;font-weight:600;font-size:16px;background:var(--coral);color:#fff;box-shadow:0 8px 20px rgba(240,68,82,.28)}
+  .btn{display:block;width:100%;border:none;border-radius:var(--radius-pill);padding:15px 20px;font-weight:600;font-size:16px;background:var(--coral);color:var(--on-accent);box-shadow:var(--btn-shadow)}
   .btn.secondary{background:var(--sea);color:var(--ink);box-shadow:none}
   .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
   .btn.outline{background:transparent;color:var(--coral);box-shadow:none;border:2px solid var(--coral)}
   .btn:disabled{opacity:.55;cursor:default}
-  .stack{display:flex;flex-direction:column;gap:12px}
+  .stack{display:flex;flex-direction:column;gap:var(--sp-3)}
   .rolecard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-  .rolecard .glyph{width:48px;height:48px;border-radius:16px;background:var(--sea);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
-  .rolecard b{display:block;font-family:Montserrat,sans-serif;font-size:17px}
+  .rolecard .glyph{width:48px;height:48px;border-radius:var(--radius-md);background:var(--sea);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+  .rolecard b{display:block;font-family:var(--font-display);font-size:17px}
   .rolecard span{color:var(--muted);font-size:13px}
   label.f{display:block;margin:14px 0 6px;font-size:13px;font-weight:600}
-  input.f,select.f{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:16px}
-  .avatar{width:72px;height:72px;border-radius:50%;background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Montserrat,sans-serif;font-weight:700;font-size:28px;margin:0 auto}
+  input.f,select.f{width:100%;padding:14px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);font-size:16px}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--coral);color:var(--on-accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:28px;margin:0 auto}
   .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
-  .chip{background:var(--sea);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;text-transform:capitalize}
-  .chip.pending{background:#fdf1e3}
-  .menuitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}
-  .menuitem b{font-family:Montserrat,sans-serif;font-size:15px;display:block}
+  .chip{background:var(--sea);border-radius:var(--radius-pill);padding:5px 12px;font-size:12px;font-weight:600;text-transform:capitalize}
+  .chip.pending{background:var(--warn-bg)}
+  .menuitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow)}
+  .menuitem b{font-family:var(--font-display);font-size:15px;display:block}
   .menuitem span{color:var(--muted);font-size:13px}
   .menuitem .chev{margin-left:auto;color:var(--muted);font-size:18px}
-  .pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:600;background:var(--sea)}
-  .pill.live{background:var(--mint);color:var(--ink)}
-  .pill.draft{background:#eee9df}
-  .pill.paused{background:#fdf1e3}
+  .pill{display:inline-block;border-radius:var(--radius-pill);padding:4px 11px;font-size:12px;font-weight:600;background:var(--sea)}
+  .pill.live{background:var(--mint);color:var(--on-light)}
+  .pill.draft{background:var(--idle-bg)}
+  .pill.paused{background:var(--warn-bg)}
   .checkrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
   .checkrow:last-child{border-bottom:none}
   .empty{padding:26px 10px;text-align:center;color:var(--muted)}
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:#fff;border-radius:999px;padding:11px 18px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:50}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:var(--ink);color:var(--on-accent);border-radius:var(--radius-pill);padding:11px 18px;font-size:14px;display:none;max-width:90vw;text-align:center;z-index:50}
   a{color:var(--coral)}
   /* Hosts: listing cards, editor rows, toggles, calendar */
   .listingcard{display:flex;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);align-items:center}
-  .listingcard .thumb{width:64px;height:64px;border-radius:16px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff}
-  .listingcard b{font-family:Montserrat,sans-serif;font-size:16px;display:block}
+  .listingcard .thumb{width:64px;height:64px;border-radius:var(--radius-md);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--on-accent)}
+  .listingcard b{font-family:var(--font-display);font-size:16px;display:block}
   .listingcard .meta{color:var(--muted);font-size:13px}
   .listingcard .feepct{margin-left:auto;text-align:right;flex:0 0 auto}
   .listingcard .feepct b{font-size:20px;color:var(--coral)}
@@ -82,45 +166,45 @@
   .tglrow .grow{flex:1}
   .tglrow b{display:block;font-size:15px}
   .tglrow span{color:var(--muted);font-size:13px}
-  .tgl{width:52px;height:30px;border-radius:999px;background:#ddd6c4;border:none;position:relative;flex:0 0 auto;padding:0}
-  .tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;display:block}
+  .tgl{width:52px;height:30px;border-radius:var(--radius-pill);background:var(--track);border:none;position:relative;flex:0 0 auto;padding:0}
+  .tgl i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--on-accent);transition:left var(--dur-fast);display:block}
   .tgl.on{background:var(--coral)}
   .tgl.on i{left:25px}
   .selchips{display:flex;gap:8px;flex-wrap:wrap}
-  .selchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;color:var(--ink)}
-  .selchip.on{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .selchip{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);padding:9px 15px;font-weight:600;font-size:14px;color:var(--ink)}
+  .selchip.on{background:var(--coral);color:var(--on-accent);border-color:var(--coral)}
   .checkitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0}
   .checkitem input{width:20px;height:20px;margin-top:2px;accent-color:var(--coral)}
   .checkitem span{font-size:15px}
   .photorow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
   .photorow:last-child{border-bottom:none}
-  .photorow .thumb{width:52px;height:52px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  .photorow .thumb{width:52px;height:52px;border-radius:var(--radius-xs);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-size:20px}
   .photorow .url{flex:1;font-size:12px;color:var(--muted);word-break:break-all}
-  .mini{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink)}
-  .mini.coral{background:var(--coral);color:#fff;border-color:var(--coral)}
-  .bigpct{font-family:Montserrat,sans-serif;font-size:52px;font-weight:700;color:var(--coral);line-height:1}
+  .mini{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink)}
+  .mini.coral{background:var(--coral);color:var(--on-accent);border-color:var(--coral)}
+  .bigpct{font-family:var(--font-display);font-size:52px;font-weight:700;color:var(--coral);line-height:1}
   .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
   .calhead h3{margin:0;font-size:18px}
-  .calnav{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:17px;color:var(--ink)}
+  .calnav{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);width:38px;height:38px;font-size:17px;color:var(--ink)}
   .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
   .caldow{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
-  .calday{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);position:relative;padding:4px 5px;text-align:left}
+  .calday{aspect-ratio:1;border-radius:var(--radius-xs);border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:600;color:var(--ink);position:relative;padding:4px 5px;text-align:left}
   .calday.dim{opacity:.32}
-  .calday.booked{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .calday.booked{background:var(--coral);color:var(--on-accent);border-color:var(--coral)}
   .calday.blocked{background:var(--sand);border-color:var(--sand)}
-  .calday.ext{background:repeating-linear-gradient(45deg,#ffffff,#ffffff 5px,#f1e7d0 5px,#f1e7d0 10px)}
+  .calday.ext{background:repeating-linear-gradient(45deg,var(--card),var(--card) 5px,var(--sand-soft) 5px,var(--sand-soft) 10px)}
   .calday.today{outline:2px solid var(--ink);outline-offset:-2px}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
   .copyrow{display:flex;gap:8px}
-  .copyrow input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:13px}
+  .copyrow input{flex:1;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--card);font-size:13px}
   .feerow{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
   .feerow:last-child{border-bottom:none}
   .feerow>span:first-child{flex:1}
   .feerow b{display:block;font-size:15px}
   .feerow span{color:var(--muted);font-size:13px}
-  .switch{width:52px;height:30px;border-radius:999px;background:#ddd6c4;border:none;position:relative;flex:0 0 auto;padding:0}
-  .switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;display:block}
+  .switch{width:52px;height:30px;border-radius:var(--radius-pill);background:var(--track);border:none;position:relative;flex:0 0 auto;padding:0}
+  .switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--on-accent);transition:left var(--dur-fast);display:block}
   .switch.on{background:var(--coral)}
   .switch.on .knob{left:25px}
   .connrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -131,21 +215,21 @@
   .corow{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
   .corow:last-child{border-bottom:none}
   .corow>span:first-child{flex:1}
-  .x{border:1px solid var(--line);background:#fff;border-radius:999px;width:30px;height:30px;font-size:13px;color:var(--muted);flex:0 0 auto}
-  .photothumb{width:52px;height:52px;border-radius:12px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;background:linear-gradient(135deg,#F7B733,#F04452)}
+  .x{border:1px solid var(--line);background:var(--card);border-radius:var(--radius-pill);width:30px;height:30px;font-size:13px;color:var(--muted);flex:0 0 auto}
+  .photothumb{width:52px;height:52px;border-radius:var(--radius-xs);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:var(--on-accent);font-size:20px;background:linear-gradient(135deg,var(--vibe-sweet-summer-from),var(--vibe-sweet-summer-to))}
   /* Landing and login backdrop: the app's own screens drifting slowly behind
      the foreground, blurred and washed so the card on top stays readable.
      Built by buildBackdrop() from the real screen markup in fixture state. */
   .screen{position:relative;z-index:1}
-  .backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
-  body.has-backdrop .backdrop{opacity:1;visibility:visible;transition:opacity .6s ease}
+  .backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--dur) ease,visibility 0s linear var(--dur)}
+  body.has-backdrop .backdrop{opacity:1;visibility:visible;transition:opacity var(--dur) ease}
   .backdrop-scale{position:absolute;inset:-6%;filter:blur(7px) saturate(.9);-webkit-filter:blur(7px) saturate(.9)}
   .backdrop-track{display:flex;flex-direction:column;animation:bd-scroll 95s linear infinite;animation-play-state:paused;will-change:transform}
   body.has-backdrop .backdrop-track{animation-play-state:running}
   @keyframes bd-scroll{from{transform:translateY(0)}to{transform:translateY(-50%)}}
-  .backdrop-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(247,246,241,.68),rgba(247,246,241,.84))}
+  .backdrop-wash{position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--porcelain-rgb),.68),rgba(var(--porcelain-rgb),.84))}
   .backdrop .screen{display:flex;min-height:0;justify-content:flex-start;padding:30px 20px}
-  .float-card{background:rgba(255,255,255,.96);box-shadow:0 24px 48px rgba(32,43,45,.16)}
+  .float-card{background:var(--float-bg);box-shadow:var(--shadow-lg)}
   @media (prefers-reduced-motion: reduce){
     .backdrop-track{animation:none}
   }
@@ -262,6 +346,16 @@
       <button class="menuitem" id="dash-calendars"><span style="font-size:22px">&#128197;</span><span><b>Connected calendars</b><span>Your calendars across every listing</span></span><span class="chev">&#8250;</span></button>
       <button class="btn ghost" id="logout">Log out</button>
     </div>
+    <div style="height:14px"></div>
+    <div class="card" style="padding:14px 16px">
+      <div class="themerow" role="group" aria-label="Theme">
+        <span class="lbl">Theme</span>
+        <button class="themebtn" data-theme-set="auto">Auto</button>
+        <button class="themebtn" data-theme-set="light">Light</button>
+        <button class="themebtn" data-theme-set="dark">Dark</button>
+      </div>
+      <p class="muted small" style="margin:8px 0 0">Auto follows your device. Light and Dark pin the theme on this device.</p>
+    </div>
     <p class="center small muted" id="dash-note" style="margin-top:12px"></p>
   </div>
 </section>
@@ -291,6 +385,7 @@
 <section class="screen" id="scr-ed-basics" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Basics</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <label class="f" for="b-title">Listing title</label>
       <input class="f" id="b-title" placeholder="Gulf Breeze Cottage">
@@ -330,6 +425,7 @@
 <section class="screen" id="scr-ed-photos" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Photos</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <p class="muted small" style="margin:0">Photos are stored as references to where your images live. The first photo is your cover unless you pick another.</p>
       <div id="photo-list"></div>
@@ -345,6 +441,7 @@
 <section class="screen" id="scr-ed-persona" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Who it suits</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <label class="f" style="margin-top:0">Guest types this listing is curated for</label>
       <div class="selchips" id="persona-chips"></div>
@@ -367,6 +464,7 @@
 <section class="screen" id="scr-ed-access" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Accessibility</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <p class="muted small" style="margin:0">Tick everything that is true of this listing. Guests can search and filter on these.</p>
       <div id="access-list"></div>
@@ -380,6 +478,7 @@
 <section class="screen" id="scr-ed-fees" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Features and fees</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card center">
       <div class="bigpct" id="fee-big">0%</div>
       <p class="muted small" style="margin:6px 0 0" id="fee-big-note">Your per-booking platform fee for this listing.<br>You only pay for the features you switch on.</p>
@@ -445,6 +544,7 @@
 <section class="screen" id="scr-ed-checkout" style="justify-content:flex-start">
   <div class="wrap">
     <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Checkout list</h2></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <p class="muted small" style="margin:0">The to-do list your guests check off before they can fully check out. It also appears in their guidebook after they book.</p>
       <div id="co-list"></div>
@@ -459,9 +559,17 @@
 </section>
 
 <!-- Screen: editor step, lock and policies -->
-<section class="screen" id="scr-ed-lock" style="justify-content:flex-start">
+<!-- Level-2 sheet (Wave 3): Lock and policies opens over the
+     listing editor and closes back to it in place. The editor
+     underneath keeps its place; nothing navigates away. All of
+     the step's field ids are unchanged, so fillLock and saveLock
+     work exactly as they did on the screen. -->
+<div class="sheetwrap" id="lock-sheet" aria-hidden="true">
+  <button class="sheetbg" data-lock-close aria-label="Close lock and policies"></button>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Lock and policies">
   <div class="wrap">
-    <div class="topbar"><button class="backbtn" data-back="scr-edit" aria-label="Back">&#8592;</button><h2 style="margin:0;font-size:20px">Lock and policies</h2></div>
+    <div class="topbar"><h2 style="margin:0;font-size:20px;flex:1">Lock and policies</h2><button class="backbtn" data-lock-close aria-label="Close">&#10005;</button></div>
+    <div class="subjectbar" data-subjectbar><b data-sb-title></b><span class="meta" data-sb-meta></span><span class="pill" data-sb-status></span></div>
     <div class="card">
       <label class="f" style="margin-top:0">How guests get in</label>
       <p class="small muted" style="margin:0 0 6px">Every listing discloses its lock type. The key or code handoff itself happens inside the check-in flow.</p>
@@ -486,7 +594,8 @@
       <button class="btn" id="lk-save">Save</button>
     </div>
   </div>
-</section>
+  </div>
+</div>
 
 <!-- Screen: availability calendar -->
 <!-- Screen: guest reviews -->
@@ -512,7 +621,7 @@
       <div class="legend">
         <span><i style="background:var(--coral)"></i>Booked</span>
         <span><i style="background:var(--sand)"></i>You blocked it</span>
-        <span><i style="background:repeating-linear-gradient(45deg,#fff,#fff 3px,#e8dcc0 3px,#e8dcc0 6px)"></i>Blocked by a connected calendar</span>
+        <span><i style="background:repeating-linear-gradient(45deg,var(--card),var(--card) 3px,var(--sand-line) 3px,var(--sand-line) 6px)"></i>Blocked by a connected calendar</span>
       </div>
       <p class="small muted" style="margin:12px 0 0">Tap a day to block or unblock it. Booked days and days held by a connected calendar cannot be changed here.</p>
       <div style="height:14px"></div>
@@ -1047,9 +1156,41 @@ const EDIT_STEPS = [
   { key: "access", glyph: "&#9855;", title: "Accessibility", blurb: "Features guests can search and filter on", screen: "scr-ed-access" },
   { key: "fees", glyph: "&#37;", title: "Features and fees", blurb: "Opt-in features set your per-booking fee", screen: "scr-ed-fees" },
   { key: "checkout", glyph: "&#9989;", title: "Checkout list", blurb: "The to-do list guests complete at checkout", screen: "scr-ed-checkout" },
-  { key: "lock", glyph: "&#128273;", title: "Lock and policies", blurb: "Lock type, thresholds, cancellation", screen: "scr-ed-lock" },
+  { key: "lock", glyph: "&#128273;", title: "Lock and policies", blurb: "Lock type, thresholds, cancellation", screen: null },
   { key: "calendar", glyph: "&#128197;", title: "Availability calendar", blurb: "Block days and sync other calendars", screen: "scr-calendar" },
 ];
+/* The lock sheet (Wave 3): a level-2 panel over the editor.
+   Opening it never leaves the editor screen; closing returns to
+   the editor exactly as it was. */
+function openLockSheet() {
+  const sheet = $("lock-sheet");
+  if (!sheet) return;
+  paintSubjectBars();
+  sheet.classList.add("open");
+  sheet.setAttribute("aria-hidden", "false");
+}
+function closeLockSheet() {
+  const sheet = $("lock-sheet");
+  if (!sheet) return;
+  sheet.classList.remove("open");
+  sheet.setAttribute("aria-hidden", "true");
+}
+/* The pinned subject bar (Wave 3): every editor step carries the
+   listing's title, status, and per-booking fee, so the subject
+   never leaves while a sub-section is open. Painted from the
+   same listing object the editor hub renders from. */
+function paintSubjectBars() {
+  const l = currentListing();
+  document.querySelectorAll("[data-subjectbar]").forEach((bar) => {
+    if (bar.closest(".backdrop")) return;
+    if (!l) { bar.style.display = "none"; return; }
+    bar.style.display = "";
+    const t = bar.querySelector("[data-sb-title]"), m = bar.querySelector("[data-sb-meta]"), p = bar.querySelector("[data-sb-status]");
+    if (t) t.textContent = l.title || "Untitled listing";
+    if (m) m.textContent = "Fee " + l.fee_pct_display + "% per booking";
+    if (p) { p.textContent = l.status; p.className = "pill " + l.status; }
+  });
+}
 function openEditor(id) {
   state.editId = id;
   const l = currentListing();
@@ -1063,6 +1204,8 @@ function openEditor(id) {
   $("edit-publish").style.display = l.status === "live" ? "none" : "block";
   $("edit-unpublish").style.display = l.status === "live" ? "block" : "none";
   renderEditTastes(l);
+  paintSubjectBars();
+  closeLockSheet();
   $("edit-menu").innerHTML = EDIT_STEPS.map((s) =>
     '<button class="menuitem" data-step="' + s.key + '"><span style="font-size:22px">' + s.glyph + '</span><span><b>' + s.title + "</b><span>" + s.blurb + '</span></span><span class="chev">&#8250;</span></button>'
   ).join("");
@@ -1111,7 +1254,7 @@ function openStep(key) {
   if (key === "access") fillAccess();
   if (key === "fees") { state.feePending = null; renderFees(); }
   if (key === "checkout") fillCheckout();
-  if (key === "lock") fillLock();
+  if (key === "lock") { fillLock(); openLockSheet(); return; }
   if (key === "calendar") { openCalendar(); return; }
   show(step.screen);
 }
@@ -1915,8 +2058,33 @@ function buildBackdrop() {
   document.body.insertBefore(bd, document.body.firstChild);
 }
 
+/* Wave 4 theme control: Auto follows the system, Light and Dark
+   pin the theme. The choice persists on this device; the resolved
+   theme lands on <html data-theme>, matching the boot script in
+   the head. */
+function themeChoice() { try { return localStorage.getItem("suiter_theme") || "auto"; } catch (e) { return "auto"; } }
+function applyTheme() {
+  const c = themeChoice();
+  const dark = c === "dark" || (c !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme-choice", c);
+  document.querySelectorAll("[data-theme-set]").forEach((b) => {
+    const on = b.getAttribute("data-theme-set") === c;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function setTheme(c) { try { localStorage.setItem("suiter_theme", c); } catch (e) { /* private mode: the choice lasts the session */ } applyTheme(); }
+
 /* Wiring */
 function wire() {
+  document.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => setTheme(b.getAttribute("data-theme-set"))));
+  if (window.matchMedia) {
+    const themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (themeMq.addEventListener) themeMq.addEventListener("change", () => { if (themeChoice() === "auto") applyTheme(); });
+  }
+  applyTheme();
   document.querySelectorAll("[data-back]").forEach((el) => {
     el.addEventListener("click", () => {
       const target = el.getAttribute("data-back");
@@ -1941,6 +2109,12 @@ async function openTastes() {
   show("scr-tastes");
   await Promise.all([loadTasteInbox(), loadTasteBrowse()]);
 }
+/* The host Taste inbox (Wave 3): rows render from a local copy
+   of the server list, and every action paints the relationship
+   the server returned BEFORE any re-fetch converges, so a status
+   pill or an Approve button can never sit stale after the tap
+   that changed it. loadTasteInbox stays as the on-show backstop. */
+let hostInboxRels = [];
 async function loadTasteInbox() {
   const box = $("taste-inbox");
   if (!state.live) {
@@ -1948,9 +2122,13 @@ async function loadTasteInbox() {
     return;
   }
   box.innerHTML = '<div class="empty">Loading...</div>';
-  let rels = [];
-  try { rels = (await fn("/api/tastes/relationships?as=host")).relationships || []; }
+  try { hostInboxRels = (await fn("/api/tastes/relationships?as=host")).relationships || []; }
   catch (e) { box.innerHTML = '<div class="empty">Requests could not load. Pull to try again from the dashboard.</div>'; return; }
+  renderHostInbox();
+}
+function renderHostInbox() {
+  const box = $("taste-inbox");
+  const rels = hostInboxRels;
   if (!rels.length) {
     box.innerHTML = '<div class="empty">Nothing waiting.<br>When a guest pitches a Taste to you, or a Taste bids on your request, it lands here.</div>';
     return;
@@ -1992,7 +2170,14 @@ async function loadTasteInbox() {
         res = await fn("/api/tastes/relationships/" + relId + "/" + act, { method: "POST", body: JSON.stringify({}) });
         toast(act === "approve" ? "Approved on your side." : act === "end" ? "Pairing ended." : "Declined.");
       }
-      loadTasteInbox();
+      /* In-place update (Wave 3): the row repaints from the
+         relationship the server returned; the list is not
+         re-fetched to learn what the tap just did. */
+      if (res && res.relationship) {
+        const ix = hostInboxRels.findIndex((x) => x.id === res.relationship.id);
+        if (ix >= 0) hostInboxRels[ix] = res.relationship;
+        renderHostInbox();
+      }
       /* Pairing changes reshape the listing's funnel (item 13):
          refresh it from the server's own response. */
       if (res && res.relationship && res.relationship.listing_id && (act === "approve" || act === "end")) {
@@ -2029,9 +2214,10 @@ async function loadTasteBrowse() {
     const listingId = ($("tb-listing-" + tasteId) || {}).value;
     if (!listingId) return;
     try {
-      await fn("/api/tastes/relationships", { method: "POST", body: JSON.stringify({ taste_account_id: tasteId, listing_id: listingId, terms: {} }) });
+      const res = await fn("/api/tastes/relationships", { method: "POST", body: JSON.stringify({ taste_account_id: tasteId, listing_id: listingId, terms: {} }) });
       toast("Request sent. Watch the inbox above for the bid.");
-      loadTasteInbox();
+      if (res && res.relationship) { hostInboxRels.unshift(res.relationship); renderHostInbox(); }
+      else loadTasteInbox();
     } catch (e) { toast(e.message); }
   }));
 }
@@ -2156,6 +2342,7 @@ async function submitHostReview(bookingId) {
   $("co-add").addEventListener("click", addCheckoutItem);
   $("co-save").addEventListener("click", guarded(saveCheckout));
   $("lk-save").addEventListener("click", guarded(saveLock));
+  document.querySelectorAll("[data-lock-close]").forEach((b) => b.addEventListener("click", () => closeLockSheet()));
   $("lk-threshold").addEventListener("input", updateThresholdState);
   ["t-events", "t-rv", "t-rebook"].forEach((id) => {
     $(id).addEventListener("click", () => setToggle(id, !toggleOn(id)));
